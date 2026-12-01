@@ -13,13 +13,15 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error
-import os, warnings
+import os, warnings, json, sys
+sys.stdout.reconfigure(encoding="utf-8")
 warnings.filterwarnings('ignore')
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROC = os.path.join(BASE, "data", "processed")
 FIGS = os.path.join(BASE, "docs", "figures")
-os.makedirs(PROC, exist_ok=True); os.makedirs(FIGS, exist_ok=True)
+REPORTS = os.path.join(BASE, "reports")
+os.makedirs(PROC, exist_ok=True); os.makedirs(FIGS, exist_ok=True); os.makedirs(REPORTS, exist_ok=True)
 
 plt.style.use('seaborn-v0_8-whitegrid')
 PALETTE = ["#2563EB","#7C3AED","#DB2777","#D97706","#059669"]
@@ -213,4 +215,55 @@ print("\n── 6-Month Forecast Summary ─────────────
 for _, row in forecast_df.iterrows():
     print(f"  {row['date'].strftime('%b %Y')}  →  ₹{row['ensemble_forecast']:>10,.0f}")
 print(f"\n  Total 6M Forecast:  ₹{forecast_df['ensemble_forecast'].sum():>12,.0f}")
+print("\nForecasting complete.")
+
+# ── V2 validation summary (confirmation-period split + conformal intervals) ─
+# Reads the held-out evaluation produced by scripts/forecast_validation_v2.py
+# and surfaces it here so the dashboard/readers see *which* model was selected,
+# *why* (dev-window MASE), and *how it held out-of-sample* (confirmation MASE /
+# WAPE + conformal coverage). All values are computed, not hand-typed.
+V2_JSON = os.path.join(REPORTS, "forecast_validation_v2.json")
+V2_SUMMARY = os.path.join(REPORTS, "forecast_v2_summary.json")
+if os.path.exists(V2_JSON):
+    with open(V2_JSON, encoding="utf-8") as f:
+        v2 = json.load(f)
+    sel = v2["model_selection"]
+    conf = v2["confirmation"]
+    ci = v2["conformal_intervals"]
+    summary = {
+        "methodology": v2["methodology"],
+        "forecast_origin_month": v2["dev_months"][-1],
+        "evaluation_months": conf["by_month"],
+        "selected_model": sel["selected_model"],
+        "selection_rule": sel["selection_rule"],
+        "dev_window_months": sel["development_window_months"],
+        "dev_results": sel["dev_results"],
+        "confirmation_mae": conf["overall_mae"],
+        "confirmation_mase": conf["overall_mase"],
+        "confirmation_wape": conf["overall_wape"],
+        "conformal_level": ci["level"],
+        "observed_coverage": ci["observed_coverage"],
+        "n_checked": ci["n_checked"],
+        "n_covered": ci["n_covered"],
+        "calibration_sample_by_horizon": ci["calibration_sample_by_horizon"],
+        "intervals": ci["intervals"],
+        "honesty_note": (
+            "Model was selected on the development window only and NOT re-chosen "
+            "after seeing confirmation months. Coverage is observed, not guaranteed."
+        ),
+    }
+    with open(V2_SUMMARY, "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+    print("\n── V2 Forecast Validation (confirmation-period split) ─────────────")
+    print(f"  Selected model : {sel['selected_model']} "
+          f"(dev MASE {sel['dev_results'][sel['selected_model']]['overall_mase']:.3f})")
+    print(f"  Confirmation   : MASE {conf['overall_mase']:.3f} | WAPE {conf['overall_wape']:.3f} "
+          f"| MAE ₹{conf['overall_mae']:,.0f}")
+    print(f"  Conformal coverage: {ci['observed_coverage']:.1%} "
+          f"({ci['n_covered']} of {ci['n_checked']}, level {ci['level']:.0%})")
+    print(f"  Origin month   : {v2['dev_months'][-1]} · evaluation months: "
+          f"{', '.join(conf['by_month'][i]['month'] for i in range(len(conf['by_month'])))}")
+    print(f"  Written: {V2_SUMMARY}")
+else:
+    print("\n  (V2 validation summary skipped: run scripts/forecast_validation_v2.py first)")
 print("\nForecasting complete.")

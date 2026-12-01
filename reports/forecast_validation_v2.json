@@ -1,0 +1,199 @@
+{
+  "methodology": "confirmation-period split + conformal intervals",
+  "n_months": 36,
+  "n_dev": 30,
+  "n_confirm": 6,
+  "dev_months": [
+    "2022-01",
+    "2022-02",
+    "2022-03",
+    "2022-04",
+    "2022-05",
+    "2022-06",
+    "2022-07",
+    "2022-08",
+    "2022-09",
+    "2022-10",
+    "2022-11",
+    "2022-12",
+    "2023-01",
+    "2023-02",
+    "2023-03",
+    "2023-04",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-09",
+    "2023-10",
+    "2023-11",
+    "2023-12",
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06"
+  ],
+  "confirm_months": [
+    "2024-07",
+    "2024-08",
+    "2024-09",
+    "2024-10",
+    "2024-11",
+    "2024-12"
+  ],
+  "horizons": [
+    1,
+    2,
+    3
+  ],
+  "conformal_level": 0.9,
+  "mase_scale_definition": "in-sample seasonal-naive MAE, averaged over dev origins",
+  "dev_mase_scale": 917807.09,
+  "dev_n_origins": 4,
+  "model_selection": {
+    "development_window_months": 30,
+    "candidate_models": [
+      "naive_last",
+      "drift",
+      "seasonal_naive",
+      "linear_trend",
+      "holt_winters",
+      "ensemble"
+    ],
+    "dev_results": {
+      "naive_last": {
+        "overall_mae": 333509.22,
+        "overall_rmse": 430566.54,
+        "overall_mase": 0.3634
+      },
+      "drift": {
+        "overall_mae": 215641.12,
+        "overall_rmse": 294300.26,
+        "overall_mase": 0.235
+      },
+      "seasonal_naive": {
+        "overall_mae": 1396187.25,
+        "overall_rmse": 1416264.9,
+        "overall_mase": 1.5212
+      },
+      "linear_trend": {
+        "overall_mae": 402927.64,
+        "overall_rmse": 448099.82,
+        "overall_mase": 0.439
+      },
+      "holt_winters": {
+        "overall_mae": 293583.28,
+        "overall_rmse": 376102.03,
+        "overall_mase": 0.3199
+      },
+      "ensemble": {
+        "overall_mae": 306228.77,
+        "overall_rmse": 383823.08,
+        "overall_mase": 0.3337
+      }
+    },
+    "selected_model": "drift",
+    "selection_rule": "lowest overall MASE on the development window only"
+  },
+  "confirmation": {
+    "locked_months": 6,
+    "model_used": "drift",
+    "fit_on_dev_months": 30,
+    "overall_mae": 1031518.41,
+    "overall_rmse": 1348208.99,
+    "overall_mase": 1.1239,
+    "overall_wape": 0.2337,
+    "by_month": [
+      {
+        "month": "2024-07",
+        "horizon": 1,
+        "point_forecast": 3142978.32,
+        "actual": 3077352.54,
+        "abs_error": 65625.78
+      },
+      {
+        "month": "2024-08",
+        "horizon": 2,
+        "point_forecast": 3247368.97,
+        "actual": 3394671.79,
+        "abs_error": 147302.82
+      },
+      {
+        "month": "2024-09",
+        "horizon": 3,
+        "point_forecast": 3351759.61,
+        "actual": 3853815.38,
+        "abs_error": 502055.77
+      },
+      {
+        "month": "2024-10",
+        "horizon": 4,
+        "point_forecast": 3456150.26,
+        "actual": 4811495.48,
+        "abs_error": 1355345.22
+      },
+      {
+        "month": "2024-11",
+        "horizon": 5,
+        "point_forecast": 3560540.9,
+        "actual": 5226992.76,
+        "abs_error": 1666451.86
+      },
+      {
+        "month": "2024-12",
+        "horizon": 6,
+        "point_forecast": 3664931.54,
+        "actual": 6117260.55,
+        "abs_error": 2452329.01
+      }
+    ]
+  },
+  "conformal_intervals": {
+    "level": 0.9,
+    "calibration_horizons": [
+      1,
+      2,
+      3
+    ],
+    "calibration_sample_by_horizon": {
+      "h1": 4,
+      "h2": 4,
+      "h3": 4
+    },
+    "observed_coverage": 1.0,
+    "n_checked": 3,
+    "n_covered": 3,
+    "intervals": {
+      "h1": {
+        "horizon": 1,
+        "point_forecast": 3142978.32,
+        "lower": 2816005.97,
+        "upper": 3469950.68,
+        "actual": 3077352.54,
+        "covered": true,
+        "half_width": 326972.35
+      },
+      "h2": {
+        "horizon": 2,
+        "point_forecast": 3247368.97,
+        "lower": 2674482.81,
+        "upper": 3820255.13,
+        "actual": 3394671.79,
+        "covered": true,
+        "half_width": 572886.16
+      },
+      "h3": {
+        "horizon": 3,
+        "point_forecast": 3351759.61,
+        "lower": 2657092.77,
+        "upper": 4046426.46,
+        "actual": 3853815.38,
+        "covered": true,
+        "half_width": 694666.85
+      }
+    },
+    "note": "Calibrated on rolling-origin absolute errors from the 30-month development window. Observed coverage is the small-sample result, not a guaranteed rate."
+  }
+}

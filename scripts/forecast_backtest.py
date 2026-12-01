@@ -355,7 +355,7 @@ def write_report(metrics):
     a("")
     a("*Numbers pinned by `tests/test_forecast_backtest.py` against "
       "`reports/forecast_backtest_metrics.json`.*")
-    with open(os.path.join(REPORTS, "forecast_backtest.md"), "w") as f:
+    with open(os.path.join(REPORTS, "forecast_backtest.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
 
@@ -366,10 +366,12 @@ def main():
     print(f"origins: {metrics['n_origins']} | ensemble MASE {v['ensemble_overall_mase']:.3f} | "
           f"best baseline {v['best_baseline']} {v['best_baseline_mase']:.3f}")
     print(f"95% CI empirical coverage: {metrics['coverage_95ci']['empirical_coverage']:.1%}")
+    # Write the machine-readable metrics first so reproduction is not blocked
+    # by a report-writing failure (e.g. a console-encoding problem on Windows).
+    with open(os.path.join(REPORTS, "forecast_backtest_metrics.json"), "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2)
     make_figure(bundle)
     write_report(metrics)
-    with open(os.path.join(REPORTS, "forecast_backtest_metrics.json"), "w") as f:
-        json.dump(metrics, f, indent=2)
     print("Wrote reports/forecast_backtest.md + forecast_backtest_metrics.json")
     print("Wrote docs/figures/20_forecast_backtest_mase.png")
 
