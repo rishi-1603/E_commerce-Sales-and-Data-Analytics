@@ -13,7 +13,7 @@
   <img alt="Power BI: TMDL model, DAX measures, Power Query" src="https://img.shields.io/badge/Power%20BI-TMDL%20%2B%20DAX-F2C811?logo=powerbi&logoColor=black">
   <img alt="Excel workbooks with live formulas" src="https://img.shields.io/badge/Excel-live%20formulas-217346?logo=microsoftexcel&logoColor=white">
   <img alt="FastAPI with grounded NL-to-SQL assistant" src="https://img.shields.io/badge/FastAPI-NL--to--SQL%20assistant-009688?logo=fastapi&logoColor=white">
-  <a href="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml"><img alt="CI: 325 tests, flake8, eval gate" src="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml"><img alt="CI: 332 tests, flake8, eval gate, SQL parity" src="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ The project answers four business questions end to end:
 3. **Do customers stick?** — first-purchase cohorts, month-over-month retention.
 4. **What should we do next?** — win-back targeting, discount economics, revenue forecast.
 
-Every headline figure is defined once in [`data/metrics.json`](data/metrics.json) (a central definition/evidence registry kept in sync with the evaluation scripts' report outputs — not an output of `run_pipeline.py` itself) and pinned by 325 tests. Where a method underperforms — the forecast loses to a naive baseline, the win-back "profit" is revenue before cost of goods, the 95% interval covers 9.5% of actuals — the README says so and points at the evidence.
+Every headline figure is defined once in [`data/metrics.json`](data/metrics.json) (a central definition/evidence registry kept in sync with the evaluation scripts' report outputs — not an output of `run_pipeline.py` itself) and pinned by 332 tests. Where a method underperforms — the forecast loses to a naive baseline, the win-back "profit" is revenue before cost of goods, the 95% interval covers 9.5% of actuals — the README says so and points at the evidence.
 
 The dataset is synthetic and seeded (fully reproducible via `data/raw/generate_data.py`). Methods and engineering are the substance; the numbers are illustrative and should not be read as real business performance.
 
@@ -162,8 +162,8 @@ This README shows sixteen dashboard views in total — the four Power BI pages a
 | Web dashboard | Chart.js, static HTML on Vercel |
 | Containerization | Docker (`Dockerfile`, `docker-compose.yml`) |
 | Migrations | Alembic (SQLAlchemy) |
-| Testing | pytest (325 tests) + flake8 + NL-to-SQL eval gate |
-| CI | GitHub Actions |
+| Testing | pytest (332 tests) + flake8 + NL-to-SQL eval gate |
+| CI | GitHub Actions: test suite, and a `sql-parity` job that loads the four CSVs into PostgreSQL 17, runs all 12 SQL scripts with `ON_ERROR_STOP=1`, then diffs 17 aggregates against pandas at 0.01 INR |
 
 ## Skills demonstrated
 
@@ -179,7 +179,7 @@ Every technology above is applied, not listed — each deliverable exercises it:
 | Excel workbooks | openpyxl automation, live-formula executive models, monthly reconciliation tables |
 | FastAPI + NL-to-SQL | REST API design, SQLAlchemy async, sqlglot injection guarding, LLM grounding with verified fact sheet + refusals |
 | Chart.js dashboard | static-site deployment (Vercel), responsive layout, WCAG-conscious markup |
-| 325 pytest tests | regression discipline — every displayed KPI pinned to the computed layer |
+| 332 pytest tests | regression discipline — every displayed KPI pinned to the computed layer |
 | CI pipeline | GitHub Actions gates: pytest + flake8 + eval accuracy ≥ 0.90 |
 | Docker | containerized app deployment (`Dockerfile`, `docker-compose.yml`) |
 
@@ -196,7 +196,7 @@ Every technology above is applied, not listed — each deliverable exercises it:
 ├── dashboard/             # Chart.js dashboard (source)
 ├── dashboard.html / index.html   # deployed web dashboard copies (kept byte-identical)
 ├── scripts/               # decision_layer, calibration, backtest, challenger, dashboard injection
-├── tests/                 # pytest suite (325 tests)
+├── tests/                 # pytest suite (332 tests)
 ├── reports/               # generated JSON + markdown reports
 ├── docs/                  # screenshots, methodology, model card, data-quality and audit documents
 └── run_pipeline.py        # pipeline entry point
@@ -245,7 +245,7 @@ pip install -r requirements.txt
 ```bash
 python data/raw/generate_data.py   # regenerate synthetic data (byte-identical)
 python run_pipeline.py              # 8-step analytics pipeline
-python -m pytest tests/ -q          # 325 tests
+python -m pytest tests/ -q          # 332 tests
 python evals/run_eval.py --min-accuracy 0.90   # AI eval gate
 ```
 
@@ -266,7 +266,7 @@ Open `powerbi/pbix/EcomAnalytics.pbip` in Power BI Desktop, then click **Refresh
 python -m pytest tests/ -q
 ```
 
-All 325 tests pass, and the same suite runs in CI. It pins KPI values (revenue, COGS, profit, margin, order counts), the discount break-even ladder, the funnel, cohort retention, churn calibration, forecast backtest, the win-back economics, and the dashboard's embedded `DATA` block against the computed layer. Two contracts worth calling out:
+All 332 tests pass, and the same suite runs in CI. It pins KPI values (revenue, COGS, profit, margin, order counts), the discount break-even ladder, the funnel, cohort retention, churn calibration, forecast backtest, the win-back economics, and the dashboard's embedded `DATA` block against the computed layer. Two contracts worth calling out:
 
 - **Dashboard copies stay byte-identical.** `dashboard.html`, `index.html`, `dashboard/dashboard.html` and `dashboard/index.html` are checked by SHA256; the inject script rewrites pricing sections and syncs all four.
 - **Claims are recomputed, not trusted.** The repo's `verify-claims` procedure recomputes every displayed figure from `data/raw/*.csv` and compares against `data/metrics.json`. The latest independent pass is [`docs/AUDIT_2026-11-18.md`](docs/AUDIT_2026-11-18.md) — all headline KPIs match to the cent.
@@ -290,7 +290,7 @@ Evaluation is independent by design: ground truth is computed with pandas straig
 - **Returns deserve investigation, not alarm**: 1,223 returned orders (10.19% of the 12,000 placed; 11.61% of terminal orders), worth ₹7,234,984.25 in line value. Returned is an exit status, not a subtraction from Delivered.
 - **The cohort "improvement" is an artifact**: month-1 retention looks higher for late-2024 cohorts only because their observation windows are shorter. 12 of 36 cohorts have under 12 months observed. No retention trend is claimed.
 - **The forecast is honest about its limits**: shipped ensemble MASE 0.68 loses to the drift baseline (0.468); the 95% bootstrap band covers 9.5% of actuals; a `holt_linear` challenger at 0.3752 is published but not deployed.
-- **The churn model is a targeting tool**: Logistic Regression, 5-fold CV ROC-AUC 0.674 and held-out ROC-AUC 0.662 / PR-AUC 0.332 (n = 1,597; label prevalence 23.54%). Published scores are out-of-fold on training customers and holdout predictions on the test slice — no in-sample refit probabilities. At the profit-maximizing threshold t\* = 0.12 the held-out test slice yields ₹72,849 expected net revenue vs ₹69,537 for contact-all with 93 fewer contacts (227 vs 325 contacts). A separate 5-origin rolling backtest gives CV AUC 0.56–0.67; the 80/20 split is **not** described as temporal.
+- **The churn model is a targeting tool**: Logistic Regression, 5-fold CV ROC-AUC 0.674 and held-out ROC-AUC 0.662 / PR-AUC 0.332 (n = 1,597; label prevalence 23.54%). Published scores are out-of-fold on training customers and holdout predictions on the test slice — no in-sample refit probabilities. At the profit-maximizing threshold t\* = 0.12 the held-out test slice yields ₹72,849 expected net revenue vs ₹69,537 for contact-all with 93 fewer contacts (227 vs 332 contacts). A separate 5-origin rolling backtest gives CV AUC 0.56–0.67; the 80/20 split is **not** described as temporal.
 - **The win-back case survives a margin check**: 441 Medium Risk customers, ₹1.30 Cr historical spend, ₹523 expected net revenue per contact at 15% recovery. Before COGS that is a 12.54% break-even churn probability; at 54.0% margin it is ≈₹167 per contact and ≈23.2% break-even — still below the band's mean churn probability of 38.75%. No campaign has been run. The page leads with the campaign answer, then the sensitivity grid and the budget worklist.
 
 ### Discount break-even ladder

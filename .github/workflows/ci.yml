@@ -77,3 +77,52 @@ jobs:
             fi
           fi
           exit $status
+
+  # SQL and pandas implement the same business rules on purpose. This job
+  # proves the two agree on a real PostgreSQL server, not on a mock.
+  sql-parity:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ecom
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: ecom
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install parity dependencies
+        run: pip install pandas==2.2.3 psycopg2-binary
+      - name: Create schema
+        run: psql -v ON_ERROR_STOP=1 -f sql/01_database_schema.sql
+      - name: Load CSVs in foreign-key order
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "\copy customers   FROM 'data/raw/customers.csv'   CSV HEADER"
+          psql -v ON_ERROR_STOP=1 -c "\copy products    FROM 'data/raw/products.csv'    CSV HEADER"
+          psql -v ON_ERROR_STOP=1 -c "\copy orders      FROM 'data/raw/orders.csv'      CSV HEADER"
+          psql -v ON_ERROR_STOP=1 -c "\copy order_items FROM 'data/raw/order_items.csv' CSV HEADER"
+      - name: Run every analysis script
+        run: |
+          for f in sql/0[2-9]_*.sql sql/1[0-2]_*.sql; do
+            echo "--- $f"
+            psql -v ON_ERROR_STOP=1 -f "$f" > /dev/null
+          done
+      - name: Compare SQL and pandas at 0.01 INR
+        run: python scripts/sql_python_parity.py

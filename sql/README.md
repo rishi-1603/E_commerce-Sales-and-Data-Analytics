@@ -41,6 +41,10 @@ orders — `Cancelled` and `Returned` are excluded. The `valid_orders` view in
 | `06_product_analysis.sql` | What makes money? (product P&L, BCG matrix, discount impact, stock risk) |
 | `07_regional_analysis.sql` | Where does it work? (regions, per-customer value, regional YoY growth) |
 | `08_return_analysis.sql` | What comes back? (return rates on both denominators, returned basket value, most-returned SKUs, repeat returners) |
+| `09_cohort_retention.sql` | Do cohorts keep buying? (monthly retention matrix, k months after first purchase) |
+| `10_mom_variance.sql` | What changed month over month? (revenue, orders, active customers, AOV, prior-period deltas) |
+| `11_order_funnel.sql` | Where do orders leave between placed and delivered? (status funnel) |
+| `12_discount_margin.sql` | Is the discount buying anything? (margin erosion, break-even discount) |
 
 Every query carries a three-line contract: **Business Question → Why It
 Matters → Key Insight Generated**. If a query can't answer all three, it
@@ -74,13 +78,24 @@ psql -d ecommerce_db -c "\COPY order_items FROM 'data/raw/order_items.csv' CSV H
 
 # 3. Run any analysis script
 psql -d ecommerce_db -f sql/03_kpi_analysis.sql
+
+# 4. Prove the SQL layer and the pandas pipeline agree
+python scripts/sql_python_parity.py
 ```
 
-> **Note:** scripts 02–08 are read-only SELECTs (+ two `CREATE OR REPLACE
+> **Note:** scripts 02–12 are read-only SELECTs (+ two `CREATE OR REPLACE
 > VIEW` statements) — safe to run in any order after the schema is loaded.
 > The Python pipeline (`python run_pipeline.py`) performs the equivalent
 > analysis in pandas; the outputs are cross-checked by
 > `tests/test_dashboard_consistency.py`.
+>
+> **Parity check:** `scripts/sql_python_parity.py` reads the same four CSVs
+> with pandas and compares 17 numbers — orders, customers, revenue, profit,
+> AOV, returns, line-math violations, and category/region revenue — against
+> the loaded database. Counts must match exactly; money gets 0.01 INR. The
+> CI `sql-parity` job runs every script in this folder against `postgres:17`
+> with `ON_ERROR_STOP=1` before the comparison, so a broken query fails the
+> build instead of sitting unread.
 >
 > **Cross-validation scope:** revenue, profit, orders, customers, AOV,
 > category/region rankings and the order funnel reconcile exactly between
@@ -92,7 +107,7 @@ psql -d ecommerce_db -f sql/03_kpi_analysis.sql
 
 ```
 data/raw/*.csv  →  sql/01 schema  →  sql/02 quality audit
-                →  sql/03–08 business analysis (read-only)
+                →  sql/03–12 business analysis (read-only)
                 →  python pipeline (same logic, cross-validated)
                 →  data/processed/*.csv  →  dashboard + reports
 ```
