@@ -32,7 +32,7 @@
 -- ── 1. Overall return & cancellation rates ────────────────
 -- Business Question: How much of what we sell comes back?
 -- Why It Matters:   Returns reverse revenue AND add logistics
---                   cost — the double leak every retailer tracks.
+--                   cost, so both the rate and the cash matter.
 -- Key Insight:      Two return rates on purpose. The first is
 --                   share of everything placed; the second is
 --                   share of orders that were delivered or
@@ -200,5 +200,5 @@ SELECT
 FROM customer_returns cr
 JOIN customers c ON cr.customer_id = c.customer_id
 WHERE cr.returned_orders >= 2
-ORDER BY cr.returned_orders DESC
+ORDER BY cr.returned_orders DESC, cr.customer_id
 LIMIT 25;
