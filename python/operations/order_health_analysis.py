@@ -24,8 +24,9 @@ Two mistakes this file is built to prevent:
      here. The inflated figure is computed on purpose and reported next to the
      correct one so the size of the error is visible.
 
-Value figures are gross basket value, not loss. A returned item can be resold
-and its cost recovered; calling that a realized loss overstates the damage.
+Value figures are pre-refund order value after discount, not loss. A returned
+item can be resold and its cost recovered; calling that a realized loss
+overstates the damage.
 
 Outputs
   reports/order_health_analysis.json   (machine-readable, pinned by tests)
@@ -152,7 +153,7 @@ def basket_value(orders, items):
             "orders": n_orders,
             "gross_basket_value": round(value, 2),
             "mean_basket_value": round(value / n_orders, 2) if n_orders else 0.0,
-            "label": "gross basket value, not a realized loss",
+            "label": "pre-refund order value after discount, not a realized loss",
         }
     return out, missing
 
@@ -206,8 +207,9 @@ def build():
                 "orders, so it cannot answer return questions"
             ),
             "value_definition": (
-                "gross basket value of orders in a status. Not a realized loss: "
-                "returned goods may be resold and item cost may be recovered."
+                "pre-refund order value after discount, for orders in a status. "
+                "Not a realized loss: returned goods may be resold and item cost "
+                "may be recovered."
             ),
         },
         "grain": {
@@ -273,7 +275,7 @@ def write_markdown(report, path):
     a("")
     a("## Basket value")
     a("")
-    a("| Status | Orders | Gross basket value | Mean basket |")
+    a("| Status | Orders | Pre-refund order value | Mean basket |")
     a("|---|---|---|---|")
     for key in ("returned", "cancelled"):
         row = v[key]
@@ -282,9 +284,11 @@ def write_markdown(report, path):
             f"{row['gross_basket_value']:,.2f} | {row['mean_basket_value']:,.2f} |"
         )
     a("")
-    a("These are gross basket values, not realized losses. A returned item can be")
-    a("resold and its cost recovered, so booking the full basket as lost overstates")
-    a("the damage. The clearest cost that does not come back is the shipping spent.")
+    a("These are pre-refund order values after discount, not realized losses. A")
+    a("returned item can be resold and its cost recovered, so booking the full")
+    a("basket as lost overstates the damage. If `shipping_cost` is carrier spend,")
+    a("that is the clearest cost that does not come back; if it is what the")
+    a("customer pays, a return refunds it and the assumption is wrong.")
     a("")
     a("## Shipping must not be multiplied by line count")
     a("")
@@ -339,7 +343,7 @@ def main():
     print(f"  Returned resolved : {c['returned_over_resolved']['rate_pct']:.2f}% "
           f"of {c['returned_over_resolved']['denominator']:,} delivered+returned")
     print(f"  Cancelled         : {c['cancelled']:,}  ({c['cancelled_over_placed']['rate_pct']:.2f}% of placed)")
-    print(f"  Returned basket   : {report['value']['returned']['gross_basket_value']:,.2f} gross")
+    print(f"  Returned basket   : {report['value']['returned']['gross_basket_value']:,.2f} pre-refund")
     print(f"  Shipping on returns: {s['by_status']['returned']['shipping_order_grain']:,.2f} "
           f"(naive line-grain would say "
           f"{s['by_status']['returned']['shipping_line_grain_naive']:,.2f})")

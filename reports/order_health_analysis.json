@@ -3,7 +3,7 @@
     "order_source": "data/raw/orders.csv (one row per order)",
     "line_source": "data/raw/order_items.csv (one row per item)",
     "why_raw": "data/processed/master_orders.csv keeps only Delivered and Processing orders, so it cannot answer return questions",
-    "value_definition": "gross basket value of orders in a status. Not a realized loss: returned goods may be resold and item cost may be recovered."
+    "value_definition": "pre-refund order value after discount, for orders in a status. Not a realized loss: returned goods may be resold and item cost may be recovered."
   },
   "grain": {
     "orders_rows": 12000,
@@ -42,13 +42,13 @@
       "orders": 1223,
       "gross_basket_value": 7234984.25,
       "mean_basket_value": 5915.77,
-      "label": "gross basket value, not a realized loss"
+      "label": "pre-refund order value after discount, not a realized loss"
     },
     "cancelled": {
       "orders": 844,
       "gross_basket_value": 4970494.63,
       "mean_basket_value": 5889.21,
-      "label": "gross basket value, not a realized loss"
+      "label": "pre-refund order value after discount, not a realized loss"
     }
   },
   "shipping": {

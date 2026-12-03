@@ -28,14 +28,16 @@ rate without saying which is the usual way this number gets misused.
 
 ## Basket value
 
-| Status | Orders | Gross basket value | Mean basket |
+| Status | Orders | Pre-refund order value | Mean basket |
 |---|---|---|---|
 | Returned | 1,223 | 7,234,984.25 | 5,915.77 |
 | Cancelled | 844 | 4,970,494.63 | 5,889.21 |
 
-These are gross basket values, not realized losses. A returned item can be
-resold and its cost recovered, so booking the full basket as lost overstates
-the damage. The clearest cost that does not come back is the shipping spent.
+These are pre-refund order values after discount, not realized losses. A
+returned item can be resold and its cost recovered, so booking the full
+basket as lost overstates the damage. If `shipping_cost` is carrier spend,
+that is the clearest cost that does not come back; if it is what the
+customer pays, a return refunds it and the assumption is wrong.
 
 ## Shipping must not be multiplied by line count
 
