@@ -26,6 +26,51 @@ categories = {
     "Beauty":        ["Moisturizer","Perfume","Lipstick","Foundation","Shampoo","Face Mask","Eye Cream","Sunscreen"],
 }
 
+# Curated display names, in product order. They replaced the old
+# "<item> <suffix>" scheme in fbf47fc, so the generator has to carry the
+# exact list or a fresh run no longer reproduces the committed CSVs.
+PRODUCT_NAMES = [
+    'Laptop', 'Tablet', 'Headphones', 'Fitness Smartwatch',
+    'Camera', 'Speaker', 'Monitor', 'Crew-Neck T-Shirt',
+    'Jeans', 'Jacket', 'Casual Dress', 'Sneakers',
+    'Boots', 'Hoodie', 'Shorts', 'Sofa',
+    'Lamp', 'Blender', 'Coffee Maker', 'Rug',
+    'Home Curtains', 'Plant Pot', 'Bookshelf', 'Yoga Mat',
+    'Dumbbell Set', 'Trail Running Shoes', 'Cycling Helmet', 'Tennis Racket',
+    'Football', 'Backpack', 'Sports Water Bottle', 'Moisturizer',
+    'Perfume', 'Lipstick', 'Foundation', 'Shampoo',
+    'Face Mask', 'Eye Cream', 'Sunscreen', 'Smartphone',
+    'Laptop 2', 'Tablet 2', 'Headphones 2', 'Smartwatch 2',
+    'Camera 2', 'Speaker 2', 'Monitor 2', 'T-Shirt 2',
+    'Jeans 2', 'Jacket 2', 'Dress 2', 'Sneakers 2',
+    'Boots 2', 'Hoodie 2', 'Shorts 2', 'Sofa 2',
+    'Lamp 2', 'Blender 2', 'Coffee Maker 2', 'Rug 2',
+    'Curtains 2', 'Plant Pot 2', 'Bookshelf 2', 'Yoga Mat 2',
+    'Dumbbell Set 2', 'Running Shoes 2', 'Cycling Helmet 2', 'Tennis Racket 2',
+    'Football 2', 'Backpack 2', 'Water Bottle 2', 'Moisturizer 2',
+    'Perfume 2', 'Lipstick 2', 'Foundation 2', 'Shampoo 2',
+    'Face Mask 2', 'Eye Cream 2', 'Sunscreen 2', 'Smartphone 2',
+    'Laptop 3', 'Tablet 3', 'Headphones 3', 'Smartwatch 3',
+    'Digital Camera', 'Speaker 3', 'Monitor 3', 'T-Shirt 3',
+    'Jeans 3', 'Jacket 3', 'Dress 3', 'Sneakers 3',
+    'Boots 3', 'Hoodie 3', 'Shorts 3', 'Sofa 3',
+    'Lamp 3', 'Blender 3', 'Coffee Maker 3', 'Rug 3',
+    'Curtains 3', 'Plant Pot 3', 'Bookshelf 3', 'Yoga Mat 3',
+    'Dumbbell Set 3', 'Running Shoes 3', 'Cycling Helmet 3', 'Tennis Racket 3',
+    'Football 3', 'Backpack 3', 'Water Bottle 3', 'Moisturizer 3',
+    'Perfume 3', 'Lipstick 3', 'Foundation 3', 'Shampoo 3',
+    'Face Mask 3', 'Eye Cream 3', 'Sunscreen 3', 'Smartphone 3',
+    'Laptop 4', 'Tablet 4', 'Headphones 4', 'Smartwatch',
+    'Camera 4', 'Speaker 4', 'Monitor 4', 'T-Shirt',
+    'Jeans 4', 'Jacket 4', 'Dress', 'Sneakers 4',
+    'Boots 4', 'Hoodie 4', 'Shorts 4', 'Sofa 4',
+    'Lamp 4', 'Blender 4', 'Coffee Maker 4', 'Rug 4',
+    'Curtains', 'Plant Pot 4', 'Bookshelf 4', 'Yoga Mat 4',
+    'Dumbbell Set 4', 'Running Shoes', 'Cycling Helmet 4', 'Tennis Racket 4',
+    'Football 4', 'Backpack 4',
+]
+assert len(PRODUCT_NAMES) == N_PRODUCTS, "PRODUCT_NAMES must cover every product"
+
 regions   = ["North","South","East","West","Central"]
 segments  = ["B2C","B2B","Enterprise"]
 channels  = ["Organic Search","Paid Search","Social Media","Email","Direct","Referral","Affiliate"]
@@ -72,9 +117,12 @@ while len(products) < N_PRODUCTS:
     cat, item = all_items[pid % len(all_items)]
     cost  = round(random.uniform(5, 800), 2)
     price = round(cost * random.uniform(1.2, 3.5), 2)
+    # The draw is unused, but removing it would shift every later draw and
+    # change stock, rating and launch dates in the committed CSVs.
+    random.choice(["Pro", "Plus", "Elite", "Basic", "Ultra"])
     products.append({
         "product_id":    f"PROD{pid:04d}",
-        "product_name":  f"{item} {random.choice(['Pro','Plus','Elite','Basic','Ultra'])}",
+        "product_name":  PRODUCT_NAMES[pid - 1],
         "category":      cat,
         "subcategory":   item,
         "cost_price":    cost,
