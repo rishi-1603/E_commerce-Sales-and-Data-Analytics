@@ -2,7 +2,7 @@
   "project": "E-Commerce Sales & Customer Analytics Platform",
   "repository": "https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics",
   "last_updated": "2026-11-27",
-  "verified_ci_tests": 307,
+  "verified_ci_tests": 325,
   "claims": [
     {
       "metric_id": "ecom_sales_revenue",
@@ -103,8 +103,8 @@
     {
       "metric_id": "ecom_automated_ci_tests",
       "display_name": "Automated CI Test Suite",
-      "value": 307,
-      "formatted_value": "307 Passing Tests",
+      "value": 325,
+      "formatted_value": "325 Passing Tests",
       "unit": "Tests",
       "population": "Full automated test suite",
       "definition": "pytest tests/ execution in GitHub Actions CI (Python 3.11)",

@@ -1,11 +1,11 @@
 # TEST REPORT — E-Commerce
-### Latest run: 2026-12-03 — 307/307 passed (148.31s, `pytest tests/ -q`, 57 warnings, 56 of them statsmodels ConvergenceWarnings)
+### Latest run: 2026-12-03 — 325/325 passed (93.63s, `pytest tests/ -q`, 57 warnings, 56 of them statsmodels ConvergenceWarnings)
 ### Previous full local run: 2026-11-20 — 273/273 passed (131.71s, Python 3.12 venv, `pytest tests/ -q`)
 
 The latest run was executed in the project venv (Windows, Python 3.14) against the
-working tree after the Day 2 return-analysis changes, using the same
+working tree after the Day 3 A/B framework changes, using the same
 `pytest tests/ -q` invocation CI uses. Collection independently re-confirmed:
-`307 tests collected`.
+`325 tests collected`.
 
 ## Suites
 
@@ -21,6 +21,7 @@ working tree after the Day 2 return-analysis changes, using the same
 | Forecast challenger | test_forecast_challenger.py | holt_linear vs drift under identical rolling-origin protocol |
 | Forecast validation V2 | test_forecast_validation_v2.py | dev/confirmation split, selected model, measured conformal coverage |
 | Order health | test_order_health_analysis.py | both return denominators, order-grain shipping, pre-refund-value-not-loss wording |
+| A/B framework | test_ab_test.py | sample size vs design doc, p-value parity with statsmodels, SRM refusal, simulated power/coverage |
 | Decision layer | test_decision_layer.py | decision_layer.json contents |
 | Discount engine | test_discount_engine.py | break-even band |
 | Win-back economics | test_winback_economics.py | eligible audience, EV per contact, budget sensitivity |
@@ -33,11 +34,11 @@ working tree after the Day 2 return-analysis changes, using the same
 | API surface | tests/api/test_health.py, test_analytics.py, test_orders.py, test_idempotency.py | health, analytics responses, order pagination/validation, create-order idempotency |
 | Reporting artifacts | test_business_reporting_workbook.py, test_excel_companion.py, test_business_value_engine.py | workbook/Excel outputs, business-value decision record |
 
-## Live browser suite (separate from the 307)
+## Live browser suite (separate from the 325)
 
 `tests/test_live_vercel.py` is a **standalone script** (`python tests/test_live_vercel.py`,
 optionally `VERCEL_URL=...`). It contains no `test_*` functions, so pytest collects 0 tests
-from it by design; it is not part of the 307 and must not be counted as such.
+from it by design; it is not part of the 325 and must not be counted as such.
 
 Latest result against production (2026-11-19): **96 passed / 0 failed** across
 Chromium, Firefox and WebKit — 12 nav pages, 0 console errors, no horizontal overflow at

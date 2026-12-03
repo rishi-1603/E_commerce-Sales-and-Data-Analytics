@@ -1,0 +1,146 @@
+{
+  "status": "SIMULATED EXPERIMENT - NOT A REAL CAMPAIGN",
+  "disclaimer": "Every number in this report comes from synthetic binomial draws. No customer was contacted, no offer was sent, and no revenue was earned or lost. The point is to show the framework's behaviour against known answers.",
+  "design": {
+    "baseline_rate": 0.388,
+    "pool_size": 441,
+    "n_per_arm": 220,
+    "target_lift": 0.133,
+    "required_n_per_arm": 219,
+    "detectable_mde_at_pool": 0.132646,
+    "alpha": 0.05,
+    "power": 0.8,
+    "trials": 2000,
+    "randomization_unit": "customer",
+    "source": "docs/experiment_design_winback.md"
+  },
+  "scenarios": [
+    {
+      "id": "null_effect",
+      "simulated": true,
+      "label": "No effect: both arms repeat at 38.8%",
+      "expectation": "about 5% false positives; interval covers 0 about 95% of the time",
+      "simulation": {
+        "trials": 2000,
+        "seed": 20261203,
+        "n_per_arm": 220,
+        "baseline": 0.388,
+        "true_lift": 0.0,
+        "rejection_rate": 0.05,
+        "ci_coverage": 0.95,
+        "mean_estimate": 0.00105
+      },
+      "example": {
+        "control": {
+          "n": 220,
+          "successes": 85,
+          "rate": 0.386364
+        },
+        "treatment": {
+          "n": 220,
+          "successes": 86,
+          "rate": 0.390909
+        },
+        "absolute_lift": 0.004545,
+        "srm": {
+          "expected_control_share": 0.5,
+          "chi2": 0.0,
+          "p_value": 1.0,
+          "alpha": 0.001,
+          "passed": true
+        },
+        "decision_ready": true,
+        "note": null,
+        "relative_lift": 0.011765,
+        "ci_95": [
+          -0.085892,
+          0.094879
+        ],
+        "z_statistic": 0.0978,
+        "p_value": 0.9220887311340729,
+        "significant": false
+      }
+    },
+    {
+      "id": "designed_lift",
+      "simulated": true,
+      "label": "Designed effect: 38.8% vs 52.1% (+13.3 pp)",
+      "expectation": "about 80% power at 220 per arm; interval covers the true lift about 95% of the time",
+      "simulation": {
+        "trials": 2000,
+        "seed": 20261203,
+        "n_per_arm": 220,
+        "baseline": 0.388,
+        "true_lift": 0.133,
+        "rejection_rate": 0.7935,
+        "ci_coverage": 0.9445,
+        "mean_estimate": 0.133234
+      },
+      "example": {
+        "control": {
+          "n": 220,
+          "successes": 85,
+          "rate": 0.386364
+        },
+        "treatment": {
+          "n": 220,
+          "successes": 115,
+          "rate": 0.522727
+        },
+        "absolute_lift": 0.136364,
+        "srm": {
+          "expected_control_share": 0.5,
+          "chi2": 0.0,
+          "p_value": 1.0,
+          "alpha": 0.001,
+          "passed": true
+        },
+        "decision_ready": true,
+        "note": null,
+        "relative_lift": 0.352941,
+        "ci_95": [
+          0.043314,
+          0.226131
+        ],
+        "z_statistic": 2.8723,
+        "p_value": 0.004075200091520408,
+        "significant": true
+      }
+    },
+    {
+      "id": "srm_broken",
+      "simulated": true,
+      "label": "Broken allocation: 300 control vs 141 treatment",
+      "expectation": "SRM fails at alpha 0.001; no outcome is computed",
+      "simulation": null,
+      "example": {
+        "control": {
+          "n": 300,
+          "successes": 116,
+          "rate": 0.386667
+        },
+        "treatment": {
+          "n": 141,
+          "successes": 73,
+          "rate": 0.51773
+        },
+        "absolute_lift": 0.131064,
+        "srm": {
+          "expected_control_share": 0.5,
+          "chi2": 57.3265,
+          "p_value": 3.691420244575125e-14,
+          "alpha": 0.001,
+          "passed": false
+        },
+        "decision_ready": false,
+        "note": "The arms are not the sizes the design promised. Investigate randomization and rerun; no outcome comparison is reported."
+      }
+    }
+  ],
+  "limitations": [
+    "Binary outcome only; revenue per customer needs a different test.",
+    "Fixed horizon; the reported p-values are not valid after peeking.",
+    "Independent units assumed; one row per customer, not per order.",
+    "No covariate adjustment in the headline test."
+  ]
+}

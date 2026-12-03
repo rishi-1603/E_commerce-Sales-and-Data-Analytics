@@ -1,7 +1,7 @@
 # Dashboard Test Report — EcomAnalytics
 
 > **Historical snapshot (2026-11-19).** The 273-test count below describes that audit
-> commit. Current suite: **307 tests** (see `docs/TEST_REPORT.md`).
+> commit. Current suite: **325 tests** (see `docs/TEST_REPORT.md`).
 
 **Audit date:** 2026-11-19<br>
 **Production URL:** https://ecomanalytics-dashboard.vercel.app/<br>
