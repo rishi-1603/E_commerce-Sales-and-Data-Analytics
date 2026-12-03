@@ -1,0 +1,77 @@
+{
+  "methodology": {
+    "order_source": "data/raw/orders.csv (one row per order)",
+    "line_source": "data/raw/order_items.csv (one row per item)",
+    "why_raw": "data/processed/master_orders.csv keeps only Delivered and Processing orders, so it cannot answer return questions",
+    "value_definition": "gross basket value of orders in a status. Not a realized loss: returned goods may be resold and item cost may be recovered."
+  },
+  "grain": {
+    "orders_rows": 12000,
+    "order_items_rows": 25384,
+    "orders_per_order_id": 1.0,
+    "items_per_order": 2.1153,
+    "orders_without_line_items": 0
+  },
+  "status_counts": {
+    "placed": 12000,
+    "delivered": 9312,
+    "returned": 1223,
+    "cancelled": 844,
+    "processing": 621,
+    "returned_over_placed": {
+      "numerator": 1223,
+      "denominator": 12000,
+      "rate_pct": 10.1917,
+      "question": "Of every order placed, what share came back?"
+    },
+    "returned_over_resolved": {
+      "numerator": 1223,
+      "denominator": 10535,
+      "rate_pct": 11.6089,
+      "question": "Of orders that were delivered or returned, what share came back?"
+    },
+    "cancelled_over_placed": {
+      "numerator": 844,
+      "denominator": 12000,
+      "rate_pct": 7.0333,
+      "question": "Of every order placed, what share was cancelled before shipping?"
+    }
+  },
+  "value": {
+    "returned": {
+      "orders": 1223,
+      "gross_basket_value": 7234984.25,
+      "mean_basket_value": 5915.77,
+      "label": "gross basket value, not a realized loss"
+    },
+    "cancelled": {
+      "orders": 844,
+      "gross_basket_value": 4970494.63,
+      "mean_basket_value": 5889.21,
+      "label": "gross basket value, not a realized loss"
+    }
+  },
+  "shipping": {
+    "rows_per_order_mean": 2.1153,
+    "all_orders": {
+      "shipping_order_grain": 90017.74,
+      "shipping_line_grain_naive": 190651.53,
+      "inflation_factor": 2.1179
+    },
+    "by_status": {
+      "returned": {
+        "orders": 1223,
+        "shipping_order_grain": 9280.21,
+        "shipping_line_grain_naive": 19327.05,
+        "inflation_factor": 2.0826
+      },
+      "cancelled": {
+        "orders": 844,
+        "shipping_order_grain": 6349.52,
+        "shipping_line_grain_naive": 13563.09,
+        "inflation_factor": 2.1361
+      }
+    },
+    "rule": "sum shipping_cost from orders only, never after joining to order_items"
+  }
+}

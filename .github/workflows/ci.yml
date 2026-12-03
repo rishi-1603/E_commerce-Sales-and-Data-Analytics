@@ -28,6 +28,7 @@ jobs:
           python scripts/churn_calibration.py
           python scripts/forecast_backtest.py
           python scripts/forecast_validation_v2.py
+          python python/operations/order_health_analysis.py
       - name: Run pricing & AI-eval modules
         run: |
           python python/pricing/elasticity.py

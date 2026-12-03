@@ -40,7 +40,7 @@ orders — `Cancelled` and `Returned` are excluded. The `valid_orders` view in
 | `05_customer_analysis.sql` | Who are the customers? (RFM, CLV, cohorts, repeat behaviour, churn watchlist) |
 | `06_product_analysis.sql` | What makes money? (product P&L, BCG matrix, discount impact, stock risk) |
 | `07_regional_analysis.sql` | Where does it work? (regions, per-customer value, regional YoY growth) |
-| `08_return_analysis.sql` | What leaks? (return rates, value at risk, most-returned SKUs, repeat returners) |
+| `08_return_analysis.sql` | What comes back? (return rates on both denominators, returned basket value, most-returned SKUs, repeat returners) |
 
 Every query carries a three-line contract: **Business Question → Why It
 Matters → Key Insight Generated**. If a query can't answer all three, it

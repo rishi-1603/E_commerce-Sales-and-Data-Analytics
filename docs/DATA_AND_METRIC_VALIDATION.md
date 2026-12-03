@@ -53,6 +53,13 @@ PostgreSQL scripts executed without dialect translation
 | 11_order_funnel.sql | 3 | 0 |
 | 12_discount_margin.sql | 6 | 0 |
 
+`08_return_analysis.sql` has since grown from 6 statements to 7: the shipping
+grain check is new. That 7th statement has been executed against DuckDB loaded
+from the raw CSVs (0 failures, figures match the Python report to the paisa),
+but it has not yet been run on PostgreSQL. The PostgreSQL CI job in the release
+plan closes that gap; until then, read the 6 in the table as the last verified
+PostgreSQL count, not as the current statement count.
+
 ## Forecast aggregation and selection
 The published comparison divides pooled MAE by the mean seasonal-naive in-sample scale across origins. Independent replication produces drift 0.4681 and holt_linear 0.3752. Averaging origin-scaled errors instead gives 0.4393 and 0.3533; these are different aggregation conventions, not competing versions of the same number.
 All forecasts use only past data at each origin. Challenger selection uses those same origins, so a separate untouched confirmation period would be needed before a prospective performance claim.
