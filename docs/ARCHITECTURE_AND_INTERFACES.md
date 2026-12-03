@@ -40,6 +40,8 @@ dashboard/dashboard.html  (canonical Chart.js source)
 | `python/clv/07_customer_lifetime_value.py` | `master_orders.csv` | historical + predictive CLV | top decile ≈ 42% of projected CLV |
 | `scripts/churn_calibration.py` | `master_orders.csv` | `churn_calibration_metrics.json` + report + figure | 64/16/20 fit/cal/cal-test split; isotonic is the shipped calibrator |
 | `scripts/forecast_backtest.py` | monthly revenue series | `forecast_backtest.md` + metrics | 10 origins × 3 horizons; MASE vs drift and seasonal-naive |
+| `scripts/forecast_validation_v2.py` | monthly revenue series | `forecast_validation_v2.json` + summary block | 30-month dev / 6-month locked confirmation; intervals are conformal by horizon |
+| `python/operations/order_health_analysis.py` | raw `orders.csv` + `order_items.csv` | `order_health_analysis.json` + report | returns measured at order grain; shipping never summed after a line-item join |
 | `scripts/nl_to_sql.py` | natural-language question | SQL + result, or refusal | read-only SQL; refuses unanswerable questions |
 | `evals/run_eval.py` | 37-question benchmark | `results_fallback.json` | gate: accuracy ≥ 0.90, refusals counted, fabricated numbers counted |
 | `scripts/inject_pricing_dashboard.py` | `dashboard/dashboard.html` + reports | 4 byte-identical dashboard copies | SHA256 equality enforced by tests |
@@ -67,7 +69,7 @@ recomputed in Python and pinned by tests. Say "SQL showcase", not "SQL pipeline"
 - **Power BI:** `.pbix` compiled with embedded data (opens without refresh) and `.pbip`
   editable source (needs "Refresh now"). Separate artifact from the web dashboard.
 - **CI:** GitHub Actions (Python 3.11): flake8 → generate → pipeline → calibration/backtest →
-  pricing/win-back/eval/challenger/inject → init DB → pytest (284).
+  pricing/win-back/eval/challenger/inject → init DB → pytest (302).
 
 ## 5. Design rules
 

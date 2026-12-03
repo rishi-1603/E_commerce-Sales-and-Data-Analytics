@@ -1,5 +1,5 @@
 # TEST REPORT — E-Commerce
-### Latest run: 2026-11-27 — 284/284 passed (86.48s, `pytest tests/ -q`, 56 statsmodels ConvergenceWarnings)
+### Latest run: 2026-12-03 — 302/302 passed (167.09s, `pytest tests/ -q`, 57 warnings, 56 of them statsmodels ConvergenceWarnings)
 ### Previous full local run: 2026-11-20 — 273/273 passed (131.71s, Python 3.12 venv, `pytest tests/ -q`)
 
 The run was executed on a CI-equivalent copy (tracked files only, no `.env`, no `.venv`)
@@ -18,6 +18,8 @@ GitHub Actions step order. Collection independently re-confirmed: `273 tests col
 | Churn model metrics | test_churn_model_metrics.py | holdout vs CV metric separation, label horizon |
 | Forecast backtest | test_forecast_backtest.py | MASE values, coverage, verdict flags |
 | Forecast challenger | test_forecast_challenger.py | holt_linear vs drift under identical rolling-origin protocol |
+| Forecast validation V2 | test_forecast_validation_v2.py | dev/confirmation split, selected model, measured conformal coverage |
+| Order health | test_order_health_analysis.py | both return denominators, order-grain shipping, gross-value-not-loss wording |
 | Decision layer | test_decision_layer.py | decision_layer.json contents |
 | Discount engine | test_discount_engine.py | break-even band |
 | Win-back economics | test_winback_economics.py | eligible audience, EV per contact, budget sensitivity |
