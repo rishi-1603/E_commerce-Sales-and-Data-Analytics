@@ -1,10 +1,11 @@
 # TEST REPORT — E-Commerce
-### Latest run: 2026-12-03 — 302/302 passed (167.09s, `pytest tests/ -q`, 57 warnings, 56 of them statsmodels ConvergenceWarnings)
+### Latest run: 2026-12-03 — 307/307 passed (148.31s, `pytest tests/ -q`, 57 warnings, 56 of them statsmodels ConvergenceWarnings)
 ### Previous full local run: 2026-11-20 — 273/273 passed (131.71s, Python 3.12 venv, `pytest tests/ -q`)
 
-The run was executed on a CI-equivalent copy (tracked files only, no `.env`, no `.venv`)
-after regenerating the dataset and every analytics artifact from source, mirroring the
-GitHub Actions step order. Collection independently re-confirmed: `273 tests collected`.
+The latest run was executed in the project venv (Windows, Python 3.14) against the
+working tree after the Day 2 return-analysis changes, using the same
+`pytest tests/ -q` invocation CI uses. Collection independently re-confirmed:
+`307 tests collected`.
 
 ## Suites
 
@@ -19,7 +20,7 @@ GitHub Actions step order. Collection independently re-confirmed: `273 tests col
 | Forecast backtest | test_forecast_backtest.py | MASE values, coverage, verdict flags |
 | Forecast challenger | test_forecast_challenger.py | holt_linear vs drift under identical rolling-origin protocol |
 | Forecast validation V2 | test_forecast_validation_v2.py | dev/confirmation split, selected model, measured conformal coverage |
-| Order health | test_order_health_analysis.py | both return denominators, order-grain shipping, gross-value-not-loss wording |
+| Order health | test_order_health_analysis.py | both return denominators, order-grain shipping, pre-refund-value-not-loss wording |
 | Decision layer | test_decision_layer.py | decision_layer.json contents |
 | Discount engine | test_discount_engine.py | break-even band |
 | Win-back economics | test_winback_economics.py | eligible audience, EV per contact, budget sensitivity |
@@ -32,11 +33,11 @@ GitHub Actions step order. Collection independently re-confirmed: `273 tests col
 | API surface | tests/api/test_health.py, test_analytics.py, test_orders.py, test_idempotency.py | health, analytics responses, order pagination/validation, create-order idempotency |
 | Reporting artifacts | test_business_reporting_workbook.py, test_excel_companion.py, test_business_value_engine.py | workbook/Excel outputs, business-value decision record |
 
-## Live browser suite (separate from the 273)
+## Live browser suite (separate from the 307)
 
 `tests/test_live_vercel.py` is a **standalone script** (`python tests/test_live_vercel.py`,
 optionally `VERCEL_URL=...`). It contains no `test_*` functions, so pytest collects 0 tests
-from it by design; it is not part of the 273 and must not be counted as such.
+from it by design; it is not part of the 307 and must not be counted as such.
 
 Latest result against production (2026-11-19): **96 passed / 0 failed** across
 Chromium, Firefox and WebKit — 12 nav pages, 0 console errors, no horizontal overflow at
