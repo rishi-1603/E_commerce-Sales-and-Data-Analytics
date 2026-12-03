@@ -139,13 +139,17 @@ ORDER BY returned_over_category_orders_pct DESC;
 --                   chi-square test in reports/statistical_analysis.md
 --                   tests this formally and finds no significant
 --                   association.)
+-- discount_pct is stored as a fraction (0.05, not 5), so the
+-- bands compare against fractions. Whole-number thresholds put
+-- every discounted order in the first band.
 SELECT
     CASE
-        WHEN o.discount_pct = 0   THEN '0% (none)'
-        WHEN o.discount_pct <= 5  THEN '1-5%'
-        WHEN o.discount_pct <= 10 THEN '6-10%'
-        WHEN o.discount_pct <= 15 THEN '11-15%'
-        ELSE '16-20%'
+        WHEN o.discount_pct = 0     THEN '0% (none)'
+        WHEN o.discount_pct <= 0.05 THEN '1-5%'
+        WHEN o.discount_pct <= 0.10 THEN '6-10%'
+        WHEN o.discount_pct <= 0.15 THEN '11-15%'
+        WHEN o.discount_pct <= 0.20 THEN '16-20%'
+        ELSE 'over 20%'
     END AS discount_band,
     COUNT(DISTINCT o.order_id)                                   AS orders,
     COUNT(DISTINCT CASE WHEN o.status = 'Returned' THEN o.order_id END) AS returns,

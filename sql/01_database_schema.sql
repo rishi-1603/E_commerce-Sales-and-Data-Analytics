@@ -50,7 +50,7 @@ CREATE TABLE orders (
     order_date     DATE,
     status         VARCHAR(20),               -- Delivered/Returned/Cancelled/Processing
     payment_method VARCHAR(30),
-    discount_pct   DECIMAL(5,2),              -- 0 / 5 / 10 / 15 / 20 %
+    discount_pct   DECIMAL(5,2),              -- 0.00-0.20, a fraction not a percent
     shipping_cost  DECIMAL(8,2)
 );
 
