@@ -9,7 +9,10 @@ seaborn==0.13.2
 pytest==9.0.3
 
 # Backend Web Framework & API Layer
-fastapi>=0.110.0
+# Pinned: FastAPI 0.165.1 passes get_logger() args positionally, but
+# opentelemetry-api 1.46 made them keyword-only, so every request 500s.
+fastapi==0.141.1
+starlette==1.3.1
 uvicorn>=0.28.0
 pydantic>=2.6.0
 pydantic-settings>=2.2.0
