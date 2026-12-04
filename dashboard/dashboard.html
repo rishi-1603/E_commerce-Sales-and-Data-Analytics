@@ -70,7 +70,7 @@ body{
 .topbar{background:rgba(18,22,31,0.75);background:rgba(13,17,23,0.92);border-bottom:1px solid var(--border);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;gap:12px}
 .topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
 .hamburger{display:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;flex-shrink:0;align-items:center;justify-content:center;font-size:16px}
-.page-title{font-size:16px;font-weight:700;letter-spacing:-0.2px}
+.page-title{font-size:16px;font-weight:700;letter-spacing:-0.2px;margin:0}
 .page-sub{font-size:12px;color:var(--muted);margin-top:1px}
 .topbar-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap;font-family:var(--font-mono)}
@@ -186,9 +186,15 @@ tr:last-child td{border-bottom:0}
 @media (max-width:560px){
   .kpi-grid{grid-template-columns:1fr 1fr}
   .kpi-value{font-size:20px}
+  .page-sub{display:none}
+  .topbar-pills{flex-wrap:nowrap}
   .topbar-pills .pill:not(:first-child){display:none}
   .band{grid-template-columns:repeat(2,1fr)}
   .page-intro{grid-template-columns:1fr;gap:12px;padding:18px}
+}
+@media (max-width:400px){
+  .topbar-pills .pill{display:none}
+  .page-title{font-size:15px}
 }
 
 /* ── Day-2 decision layer ── */
@@ -315,7 +321,7 @@ tr:last-child td{border-bottom:0}
 
 /* ── Mockup restyle: header export button ── */
 .export-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;
-  border:1px solid #388bfd;background:rgba(56,139,253,.12);color:#79c0ff;font-size:12px;font-weight:600;cursor:pointer}
+  border:1px solid #388bfd;background:rgba(56,139,253,.12);color:#79c0ff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .export-btn:hover{background:rgba(56,139,253,.22)}
 </style>
 </head>
@@ -359,7 +365,7 @@ tr:last-child td{border-bottom:0}
       <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 100-6 3 3 0 000 6zM5.216 14A2.238 2.238 0 015 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 005 9c-4 0-5 3-5 4s1 1 1 1h4.216z"/><path d="M4.5 8a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg>
       Customer Segments
     </div>
-    <div class="nav-item" role="button" tabindex="0" onclick="nav('cohorts',this)">
+    <div class="nav-item" role="button" tabindex="0" id="nav-cohorts" onclick="nav('cohorts',this)">
       <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg>
       Retention &amp; Cohorts
     </div>
@@ -421,12 +427,12 @@ tr:last-child td{border-bottom:0}
     <div class="topbar-left">
       <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Toggle navigation">☰</button>
       <div>
-        <div class="page-title" id="ptitle">Executive Overview</div>
+        <h1 class="page-title" id="ptitle">Executive Overview</h1>
         <div class="page-sub" id="psub">KPIs · Revenue · Orders · Customers</div>
       </div>
     </div>
     <div class="topbar-pills">
-      <span class="pill pill-green">● Live Dataset</span>
+      <span class="pill pill-green">● Synthetic Dataset</span>
       <span class="pill pill-blue">Jan 2022 – Dec 2024</span>
       <span class="pill pill-muted">12,000 Orders</span>
       <button class="export-btn" id="exportBtn" onclick="exportOverview()" title="Download the dashboard's verified monthly revenue, category split and forecast as CSV">⬇ Export</button>
@@ -578,7 +584,7 @@ tr:last-child td{border-bottom:0}
             <div class="hero-sub" style="margin-top:10px;line-height:1.5;color:var(--muted)">
               Month-3 return is the classic repeat-purchase checkpoint. Early cohorts (Jul–Dec 2023) sit in the
               low-20s%; the newest cohorts trend higher. Full matrix on the
-              <a href="#" onclick="nav('cohorts',document.querySelector('.nav-item:nth-of-type(4)'));return false" style="color:#79c0ff">Retention &amp; Cohorts</a> page.
+              <a href="#" onclick="nav('cohorts',document.getElementById('nav-cohorts'));return false" style="color:#79c0ff">Retention &amp; Cohorts</a> page.
             </div>
           </div>
         </div>
@@ -918,12 +924,12 @@ tr:last-child td{border-bottom:0}
 
     <!-- AI DATA ANALYST -->
     <div class="page" id="page-ai">
-      <div class="wc-box wc-info" style="margin-bottom:14px"><strong>AI Data Analyst</strong> — Ask questions about your e-commerce business in natural language. Powered by verified project data (offline, no LLM).</div>
+      <div class="wc-box wc-info" style="margin-bottom:14px"><strong>AI Data Analyst</strong> — Ask questions about your e-commerce business in natural language. Python calculates every figure; the AI only interprets it. If the live service is unavailable, a deterministic offline engine answers from the same verified data.</div>
       <div class="card" style="margin-bottom:12px;overflow:hidden">
         <div class="ai-chat" id="aiChat">
           <div class="ai-chat-header">
             <div class="ai-chat-title">AI Data Analyst</div>
-            <div class="ai-chat-subtitle">Connected · Analyzing your e-commerce data (Jan 2022 – Dec 2024)</div>
+            <div class="ai-chat-subtitle">Grounded in the dataset · Jan 2022 – Dec 2024</div>
           </div>
           <div class="ai-chat-messages" id="aiChatMessages" role="log" aria-live="polite" aria-label="AI Analyst conversation">
             <!-- Empty state shown when no messages -->
@@ -2268,7 +2274,9 @@ function sendAIQuestion(presetQuestion) {
 }
 
 function generateOfflineAnswer(question) {
-  const q = question.toLowerCase();
+  // "product categories" is category-level, not product-level; normalise it
+  // before intent routing so the category and product branches don't cancel.
+  const q = question.toLowerCase().replace(/product categor(y|ies)/g, 'categor$1');
   const K = AI_KNOWLEDGE;
   const D = DATA.decision || {};
   const fmt = (n) => '₹' + Math.round(n).toLocaleString();
@@ -2283,7 +2291,7 @@ function generateOfflineAnswer(question) {
 
   // ---------- professional response builder ----------
   // Every answer follows: direct answer → key findings → method → assumptions → follow-ups
-  function build(status, intent, answer, findings, method, assumptions, limitations, followUps) {
+  function build(status, intent, answer, findings, method, limitations, followUps) {
     var text = (answer.indexOf('**') === 0 ? answer : '**' + answer + '**') + '\n\n';
     if (findings && findings.length) {
       text += '**Key findings**\n';
@@ -2293,12 +2301,8 @@ function generateOfflineAnswer(question) {
       text += '\n';
     }
     if (method) text += '**How this was calculated**\n' + method + '\n\n';
-    if (assumptions && assumptions.length) {
-      text += '**Assumptions & limitations**\n';
-      assumptions.forEach(function(a) { text += '- ' + a + '\n'; });
-      text += '\n';
-    }
     if (limitations && limitations.length) {
+      text += '**Assumptions & limitations**\n';
       limitations.forEach(function(l) { text += '- ' + l + '\n'; });
       text += '\n';
     }
@@ -2379,7 +2383,7 @@ function generateOfflineAnswer(question) {
       }),
       'Aggregated at category level from master_orders.csv: revenue = SUM(line_total), gross profit = SUM(line_total \u2212 cost_total), margin = profit \u00f7 revenue. Delivered + Processing orders only. This is category-level analysis, not individual products.',
       ['Category margin differences reflect product and order mix \u2014 the data shows association, not the cause.'],
-      ['Which products drive the weakest category margin?', 'How do categories compare on profit contribution?', 'What are my top 5 products by gross profit?']);
+      ['Which category has the weakest margin and why?', 'How do categories compare on profit contribution?', 'What are my top 5 products by gross profit?']);
   }
 
   // ---------- 4. Region performance ----------
@@ -2410,11 +2414,11 @@ function generateOfflineAnswer(question) {
       }),
       'Aggregated at product level from product_profitability.csv: profit = revenue \u2212 cost per product, ranked by gross profit. Portfolio classification uses volume \u00d7 margin (Stars ' + bcg.Star + ', Cash Cows ' + bcg['Cash Cow'] + ', Question Marks ' + bcg['Question Mark'] + ', Dogs ' + bcg.Dog + ' of 150 SKUs).',
       ['Portfolio matrix uses volume \u00d7 gross margin \u2014 a BCG-inspired proxy, not the classic market-growth/share version.'],
-      ['Which category do my top products belong to?', 'What is the weakest-margin product in the top 10?', 'Show category-level profitability instead']);
+      ['Which products have the weakest margins?', 'What is the weakest-margin product in the top 10?', 'Show category-level profitability instead']);
   }
 
   // ---------- 6. MoM / comparison ----------
-  if (/(mom|month.over.month|compare|versus|vs|difference|change|declin|decline|grow|why.*revenue)/.test(q)) {
+  if (/(mom|month.over.month|compare|versus|vs|difference|change|declin|decline|grow|why.*revenue)/.test(q) && !/(churn|retention|inactive|rfm|segment)/.test(q)) {
     var mom = D.mom || {};
     if (mom.revenue) {
       var revChg = growthPct(mom.revenue[1], mom.revenue[0]);
@@ -2435,7 +2439,7 @@ function generateOfflineAnswer(question) {
   }
 
   // ---------- 7. Customers / RFM / churn ----------
-  if (/(customer|rfm|segment|churn|retention|loyal|inactive|at.risk|champion|sleep)/.test(q)) {
+  if (/(customer|rfm|segment|churn|retention|loyal|inactive|at.risk|champion|sleep)/.test(q) && !/(win.?back|reactivation|re.?engage|campaign)/.test(q)) {
     var c = K.churn;
     var rfm = K.rfm;
     var totalSeg = rfm.counts.reduce(function(a,b){return a+b}, 0);
@@ -2652,7 +2656,6 @@ function generateOfflineAnswer(question) {
     [],
     null,
     ['The dataset covers Jan 2022 \u2013 Dec 2024 (synthetic, seeded). Questions outside that scope cannot be answered from the data.'],
-    null,
     ['Give me a complete business overview', 'What are my top-performing categories?', 'What are my biggest business risks?']);
 }function appendAIMessage(role, text, meta, followUps) {
   const messagesEl = document.getElementById('aiChatMessages');
@@ -2675,7 +2678,7 @@ function generateOfflineAnswer(question) {
   wrapper.innerHTML = `
     <div class="ai-avatar">${avatar}</div>
     <div class="ai-message-content">
-      <div class="ai-message-text">${escapeHtml(text)}</div>
+      <div class="ai-message-text">${role === 'assistant' ? formatAIText(text) : escapeHtml(text)}</div>
       ${metaHtml}
       ${followHtml}
     </div>
@@ -2745,6 +2748,12 @@ function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+function formatAIText(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- /gm, '• ');
 }
 
 // Trigger when AI page becomes active
