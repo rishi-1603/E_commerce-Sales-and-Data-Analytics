@@ -1,5 +1,13 @@
 # AI Analyst Evaluation
 
+> **Historical snapshot (2026-11-20, code `890f66f`).** Kept for the audit trail. The
+> public dashboard analyst has since changed: it now calls the FastAPI analyst first
+> (`/api/v1/ai/ai-analyst`) and only falls back to the in-browser engine when that call
+> fails. The refusal gate, prompt scoping and five-section contract are described in
+> [`README.md`](../README.md#grounded-ai-analyst) and pinned by
+> `tests/test_ai_analyst_contract.py`. The "not real Gemini" rows below describe the
+> 2026-11-20 deployment, not the current code.
+
 **Date:** 2026-11-20<br>
 **Audited code:** `890f66f` plus the A13 fix committed after it (identify with `git log`)<br>
 **Public URL:** https://ecomanalytics-dashboard.vercel.app/<br>

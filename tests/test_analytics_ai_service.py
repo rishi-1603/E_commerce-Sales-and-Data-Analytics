@@ -163,10 +163,16 @@ class TestGeminiIntegration:
 
     @patch("app.services.analytics_ai_service.genai")
     def test_ask_returns_structured_response(self, mock_genai):
-        # Mock the Gemini response
+        # Mock the Gemini response with the five-section contract.
         mock_client = MagicMock()
         mock_response = MagicMock()
-        mock_response.text = "Test business analysis from Gemini."
+        mock_response.text = (
+            "Direct answer\nRevenue is steady across the period.\n\n"
+            "Evidence\nRevenue is 59,283,619.32 across 9,933 orders.\n\n"
+            "Interpretation\nThe mix is stable rather than shifting.\n\n"
+            "Limits\nFigures are synthetic and gross profit only.\n\n"
+            "Next action\nKeep watching the weakest-margin category."
+        )
         mock_client.models.generate_content.return_value = mock_response
         mock_genai.Client.return_value = mock_client
 
@@ -180,7 +186,11 @@ class TestGeminiIntegration:
         assert result["question"] == "Test question"
         assert "analysis" in result
         assert "gemini_response" in result
-        assert result["gemini_response"] == "Test business analysis from Gemini."
+        assert result["gemini_response"].startswith("Direct answer\nRevenue is steady")
+        assert result["llm_status"] == "ok"
+        assert tuple(result["answer_sections"]) == (
+            "Direct answer", "Evidence", "Interpretation", "Limits", "Next action",
+        )
         assert "disclaimer" in result
         assert "synthetic" in result["disclaimer"].lower()
 
@@ -195,7 +205,11 @@ class TestGeminiIntegration:
             result = AnalyticsAIService.ask("Test question")
 
         assert "gemini_response" in result
-        assert "unavailable" in result["gemini_response"].lower() or "error" in result["gemini_response"].lower()
+        assert result["llm_status"] == "fallback"
+        assert "API timeout" not in result["gemini_response"]
+        assert "unavailable" in result["answer_sections"]["Limits"]
+        # The fallback still answers with computed numbers instead of an error string.
+        assert "59,283,619" in result["gemini_response"]
 
 
 class TestAPIEndpoint:

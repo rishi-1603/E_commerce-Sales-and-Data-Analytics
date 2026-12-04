@@ -4,5 +4,11 @@
   "devCommand": "python -m http.server 8080",
   "installCommand": "echo 'No install needed'",
   "framework": null,
-  "outputDirectory": "dashboard"
+  "outputDirectory": "dashboard",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://ecomanalytics-api.onrender.com/api/:path*"
+    }
+  ]
 }

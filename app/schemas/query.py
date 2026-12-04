@@ -28,3 +28,7 @@ class AIAnalystResponse(BaseModel):
     gemini_response: str
     generated_at: str
     disclaimer: str
+    refused: bool = False
+    scope: List[str] = Field(default_factory=list)
+    llm_status: str = "ok"
+    answer_sections: Dict[str, str] = Field(default_factory=dict)

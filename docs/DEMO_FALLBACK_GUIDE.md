@@ -1,6 +1,9 @@
 # Live Demo & Offline Fallback Guide — E-Commerce Analytics
 **Primary Live Web App:** https://ecomanalytics-dashboard.vercel.app/  
-**API Health Status:** https://ecomanalytics-dashboard.vercel.app/api/analytics/kpis  
+**API Health Status:** https://ecomanalytics-api.onrender.com/health (same-origin via
+`/api/v1/health` on the dashboard host). The Render service is defined in `render.yaml`
+but not created yet — both URLs return 404 until it is, and the dashboard then uses its
+offline engine.  
 
 ---
 
@@ -16,16 +19,20 @@ cd E_commerce-Sales-and-Data-Analytics
 # Install requirements
 pip install -r requirements.txt
 
-# Launch API server & local dashboard
-uvicorn api.main:app --reload --port 8000
+# Launch API server, then open the dashboard in the same browser
+uvicorn app.main:app --reload --port 8000
 ```
-Then open `http://localhost:8000` in your browser.
+Then open `http://localhost:8000/docs` for the API. The deployed dashboard is the copy wired
+to an API; opening `dashboard/index.html` from disk has no API behind it and uses the
+in-browser engine instead.
 
-### Option B: Quick CLI Smoke-Test (5 Seconds)
-To inspect core revenue, customer, and SKU metrics directly without spinning up a browser:
+### Option B: Quick Smoke-Test (5 Seconds, no browser)
+Prove the published figures still match the artifacts they claim to summarise:
 ```bash
-python -m src.metrics --summary
+python -m pytest tests/test_claims_registry.py -q
 ```
+`data/claims.json` is the registry a reviewer reads first; this pins every number in it to
+its source file.
 
 ### Option C: Inspect Verified Static Artifacts
 - **Power BI DAX Measures:** See `powerbi/dax_measures.md`

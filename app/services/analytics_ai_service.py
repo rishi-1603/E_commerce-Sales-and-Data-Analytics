@@ -16,7 +16,7 @@ Principles:
 import os
 import json
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from datetime import datetime
 from dataclasses import dataclass, asdict
 
@@ -25,6 +25,15 @@ from google import genai
 from google.genai import types
 
 from app.core.config import settings
+from app.services.analyst_scope import (
+    Scope,
+    evidence_block,
+    fallback_sections,
+    parse_sections,
+    refusal_sections,
+    render_sections,
+    scope_question,
+)
 
 logger = logging.getLogger("commerce_api")
 
@@ -324,66 +333,167 @@ class AnalyticsAIService:
         )
 
     @classmethod
-    def _build_gemini_prompt(cls, analysis: AnalysisResult) -> str:
-        """Build the prompt for Gemini with analysis results."""
-        # Convert to JSON-serializable dict
-        analysis_dict = {
+    def get_operations_summary(cls) -> Dict[str, Any]:
+        """Return the return and cancellation rates with their denominators."""
+        path = os.path.join(BASE, "reports", "order_health_analysis.json")
+        if not os.path.exists(path):
+            return {}
+        with open(path, encoding="utf-8") as fh:
+            report = json.load(fh)
+        keys = ("returned_over_placed", "returned_over_resolved", "cancelled_over_placed")
+        return {
+            "rates": {key: report["status_counts"][key] for key in keys},
+            "value": report["value"],
+        }
+
+    @classmethod
+    def get_forecast_summary(cls) -> Dict[str, Any]:
+        """Compact forecast block for the prompt."""
+        forecast = cls._load_data()["forecast"]
+        return {
+            "model": "ensemble of linear regression and Holt-Winters",
+            "horizon": f"{forecast['date'].min():%Y-%m} to {forecast['date'].max():%Y-%m}",
+            "rows": [
+                {
+                    "month": f"{row['date']:%Y-%m}",
+                    "ensemble": round(float(row["ensemble_forecast"]), 2),
+                    "ci_lo_95": round(float(row["ci_lo_95"]), 2),
+                    "ci_hi_95": round(float(row["ci_hi_95"]), 2),
+                }
+                for _, row in forecast.iterrows()
+            ],
+            "note": "Historical backtest, not a live projection.",
+        }
+
+    @classmethod
+    def _build_gemini_prompt(cls, analysis: AnalysisResult, scope: Scope) -> Tuple[str, str]:
+        """Build a prompt limited to the metric family the question touches."""
+        families = scope.families
+        wide = "overview" in families
+
+        context: Dict[str, Any] = {
             "question": analysis.question,
             "kpis": asdict(analysis.kpis),
-            "customer_analysis": asdict(analysis.customer_analysis),
             "business_status": asdict(analysis.business_status),
-            "monthly_revenue": analysis.monthly_revenue,
-            "top_products": analysis.top_products,
             "generated_at": analysis.generated_at,
             "data_period": analysis.data_period,
         }
+        if wide or "revenue" in families or "forecast" in families:
+            context["monthly_revenue"] = analysis.monthly_revenue
+        if wide or "products" in families:
+            context["top_products"] = analysis.top_products
+        if wide or "customers" in families:
+            context["customer_analysis"] = asdict(analysis.customer_analysis)
+        if wide or "operations" in families:
+            context["operations"] = cls.get_operations_summary()
+        if wide or "forecast" in families:
+            context["forecast"] = cls.get_forecast_summary()
 
-        # System prompt for Gemini
-        system_prompt = """You are a Senior E-Commerce Business Analyst.
-Your job: explain verified analysis results in professional business language.
-You receive verified calculations from Python (pandas) - you NEVER calculate.
+        system_prompt = """You are a senior e-commerce analyst writing for a small operations team.
+Python has already computed every number below from the dataset. You never calculate, estimate or invent a figure.
 
-RULES:
-1. Use only the numbers provided. Never invent, estimate, or hallucinate figures.
-2. Distinguish: Gross profit ≠ net profit. Revenue = Delivered + Processing orders only.
-3. Returned (1,223 orders, 10.2%) is its own exit status, not subtracted from Delivered.
-4. Churn rate = model label prevalence on scored population, not business churn rate.
-5. Cooling-off customers' spend = historical, NOT future revenue at risk.
-6. Forecast = historical backtest (Jan-Jun 2025), not live projection.
-7. Win-back experiment = DESIGN ONLY, no campaign has been run.
-7. State limitations when data is insufficient.
-8. Avoid generic chatbot language. Be direct and specific.
-9. When explaining changes, cite the actual period comparisons.
-10. Format: Executive Summary, Key KPIs, Business Status, Key Findings, Growth Opportunities, Business Risks, Recommendations, Next Steps. Omit sections not relevant to the question.
+Answer with exactly these five sections, in this order, each label on its own line:
+Direct answer
+Evidence
+Interpretation
+Limits
+Next action
 
-Return plain text (no markdown unless asked)."""
+Rules:
+- Direct answer: one or two sentences, lead with the number.
+- Evidence: the specific figures you used and the period they cover.
+- Interpretation: what the figures mean for this business, grounded in the evidence.
+- Limits: what this dataset cannot support for this question.
+- Next action: one concrete, low-cost step a small team could take next.
+- Revenue means Delivered + Processing orders only. Returned and Cancelled are exit statuses, not deductions from revenue.
+- Gross profit is revenue minus product cost. Net profit, marketing spend, CAC, traffic, competitor data and inventory history are absent; say so rather than guess.
+- Churn is model label prevalence, not business churn. Cooling-off spend is historical, not future revenue at risk. The win-back experiment is a design, not an executed campaign.
+- Plain text only. No markdown, no preamble, no closing question.
 
-        user_prompt = f"""Analyze this business question: "{analysis.question}"
+Return exactly the five sections and nothing else."""
 
-VERIFIED ANALYSIS RESULTS:
-{json.dumps(analysis_dict, indent=2)}
-
-Provide a professional business analysis following the structure above."""
-
+        user_prompt = (
+            f'Question: "{analysis.question}"\n\n'
+            f"Computed context (verified by Python):\n{json.dumps(context, indent=2)}"
+        )
         return system_prompt, user_prompt
+
+    @classmethod
+    def _response(
+        cls,
+        question: str,
+        analysis: Optional[AnalysisResult],
+        sections: Dict[str, str],
+        scope: Scope,
+        llm_status: str,
+    ) -> Dict[str, Any]:
+        """Assemble the API payload shared by the refusal, success and fallback paths."""
+        payload: Dict[str, Any] = {
+            "question": question,
+            "analysis": {},
+            "gemini_response": render_sections(sections),
+            "answer_sections": sections,
+            "refused": scope.refusal is not None,
+            "scope": list(scope.families),
+            "llm_status": llm_status,
+            "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "disclaimer": (
+                "All figures are calculated from the synthetic, seeded dataset "
+                "covering 2022-2024. "
+                "Gross profit is revenue minus product cost, not net income. "
+                "Churn rates are model label prevalences, not business churn rates. "
+                "Cooling-off spend is historical, not future revenue at risk. "
+                "No win-back campaign has been executed."
+            ),
+        }
+        if analysis is not None:
+            payload["analysis"] = {
+                "kpis": asdict(analysis.kpis),
+                "customer_analysis": asdict(analysis.customer_analysis),
+                "business_status": asdict(analysis.business_status),
+                "monthly_revenue": analysis.monthly_revenue,
+                "top_products": analysis.top_products,
+                "data_period": analysis.data_period,
+            }
+            payload["generated_at"] = analysis.generated_at
+        return payload
 
     @classmethod
     def ask(cls, question: str) -> Dict[str, Any]:
         """
-        Main entry point: analyze question → calculate KPIs → Gemini explains → return result.
+        Main entry point: scope → calculate → Gemini explains → validate sections.
+
+        Questions about fields the dataset does not hold are refused before any
+        model call. A missing GEMINI_API_KEY raises ValueError so the API can
+        return 503 and the dashboard can fall back to its offline engine.
         """
-        # 1. Run Python analysis
+        scope = scope_question(question)
+
+        if scope.refusal is not None:
+            return cls._response(
+                question=question,
+                analysis=None,
+                sections=refusal_sections(scope.refusal),
+                scope=scope,
+                llm_status="refused",
+            )
+
+        # Resolve the client before the expensive analysis: no key means 503,
+        # not a 200 carrying an error string.
+        client = cls._get_gemini()
+
         analysis = cls.perform_full_analysis(question)
 
-        # 2. Get Gemini interpretation
+        llm_status = "ok"
         try:
-            client = cls._get_gemini()
-            system_prompt, user_prompt = cls._build_gemini_prompt(analysis)
+            # Prompt assembly reads report files; a missing block falls back here
+            # rather than escaping as a 500.
+            system_prompt, user_prompt = cls._build_gemini_prompt(analysis, scope)
 
             # Correct format for google-genai SDK: list of ContentDicts with role and parts
             contents = [
                 types.Content(role="user", parts=[types.Part(text=system_prompt)]),
-                types.Content(role="model", parts=[types.Part(text="Understood. I will provide professional business analysis based only on the verified numbers you provide.")]),
+                types.Content(role="model", parts=[types.Part(text="Understood. I will return the five required sections using only the verified numbers.")]),
                 types.Content(role="user", parts=[types.Part(text=user_prompt)]),
             ]
 
@@ -396,30 +506,14 @@ Provide a professional business analysis following the structure above."""
                 ),
             )
 
-            gemini_text = response.text if response.text else "Analysis completed but LLM response was empty."
-        except Exception as e:
-            logger.error(f"Gemini API error: {e}")
-            gemini_text = f"Analysis computed successfully. LLM interpretation unavailable: {str(e)}"
+            sections = parse_sections(response.text or "")
+            if sections is None:
+                raise ValueError("model reply did not match the five-section contract")
+            # Python owns the evidence: a model number never reaches this section.
+            sections["Evidence"] = evidence_block(analysis)
+        except Exception as exc:
+            logger.error("Gemini API error: %s", exc)
+            llm_status = "fallback"
+            sections = fallback_sections(analysis)
 
-        # 3. Build response
-        return {
-            "question": question,
-            "analysis": {
-                "kpis": asdict(analysis.kpis),
-                "customer_analysis": asdict(analysis.customer_analysis),
-                "business_status": asdict(analysis.business_status),
-                "monthly_revenue": analysis.monthly_revenue,
-                "top_products": analysis.top_products,
-                "data_period": analysis.data_period,
-            },
-            "gemini_response": gemini_text,
-            "generated_at": analysis.generated_at,
-            "disclaimer": (
-                "All figures are calculated from the synthetic, seeded dataset "
-                "(12,000 orders / 1,991 customers / 150 SKUs, 2022-2024). "
-                "Gross profit is revenue minus product cost, not net income. "
-                "Churn rates are model label prevalences, not business churn rates. "
-                "Cooling-off spend is historical, not future revenue at risk. "
-                "No win-back campaign has been executed."
-            ),
-        }
+        return cls._response(question, analysis, sections, scope, llm_status)

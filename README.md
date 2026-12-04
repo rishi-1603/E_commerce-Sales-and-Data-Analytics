@@ -13,7 +13,7 @@
   <img alt="Power BI: TMDL model, DAX measures, Power Query" src="https://img.shields.io/badge/Power%20BI-TMDL%20%2B%20DAX-F2C811?logo=powerbi&logoColor=black">
   <img alt="Excel workbooks with live formulas" src="https://img.shields.io/badge/Excel-live%20formulas-217346?logo=microsoftexcel&logoColor=white">
   <img alt="FastAPI with grounded NL-to-SQL assistant" src="https://img.shields.io/badge/FastAPI-NL--to--SQL%20assistant-009688?logo=fastapi&logoColor=white">
-  <a href="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml"><img alt="CI: 332 tests, flake8, eval gate, SQL parity" src="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml"><img alt="CI: 383 tests, flake8, eval gate, SQL parity" src="https://github.com/rishi-1603/E_commerce-Sales-and-Data-Analytics/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ The project answers four business questions end to end:
 3. **Do customers stick?** — first-purchase cohorts, month-over-month retention.
 4. **What should we do next?** — win-back targeting, discount economics, revenue forecast.
 
-Every headline figure is defined once in [`data/metrics.json`](data/metrics.json) (a central definition/evidence registry kept in sync with the evaluation scripts' report outputs — not an output of `run_pipeline.py` itself) and pinned by 332 tests. Where a method underperforms — the forecast loses to a naive baseline, the win-back "profit" is revenue before cost of goods, the 95% interval covers 9.5% of actuals — the README says so and points at the evidence.
+Every headline figure is defined once in [`data/metrics.json`](data/metrics.json) (a central definition/evidence registry kept in sync with the evaluation scripts' report outputs — not an output of `run_pipeline.py` itself) and pinned by 383 tests. Where a method underperforms — the forecast loses to a naive baseline, the win-back "profit" is revenue before cost of goods, the 95% interval covers 9.5% of actuals — the README says so and points at the evidence.
 
 The dataset is synthetic and seeded (fully reproducible via `data/raw/generate_data.py`). Methods and engineering are the substance; the numbers are illustrative and should not be read as real business performance.
 
@@ -144,7 +144,7 @@ This README shows sixteen dashboard views in total — the four Power BI pages a
 - **Revenue Forecast** — a 6-month projection (Jan–Jun 2025, ₹3.27 Cr) from the ensemble fitted through Dec 2024; its accuracy rests on a rolling-origin backtest (10 origins × 3 horizons over 2024 out-of-sample months), not on the projection itself: MASE 0.68 loses to the drift baseline (0.468) and the 95% bootstrap band covered 9.5% of actuals. A `holt_linear` challenger scores 0.3752 but is not deployed.
 - **Data Quality** — automated reconciliation checks all pass: 0 duplicate keys, 0 nulls, 0 orphan rows, 0 non-positive line totals, 0 invalid statuses, discounts within 0–20%. The 9 customers with no revenue-eligible order are disclosed, not silently dropped.
 - **Business Insights** — every insight follows Observation → Evidence → Impact → Recommendation → Measurement, with no invented figures.
-- **AI Analyst** — offline, client-side analyst answering 100+ question patterns across 18 topic areas (including revenue, categories, products, customers, churn, forecasting, pricing, win-back, cohorts, risks and recommendations) with professional structured responses; no SQL shown to users, no LLM required. All figures from the verified dataset.
+- **AI Analyst** - the dashboard chat calls the FastAPI analyst, which refuses questions the dataset cannot answer (net profit, ad spend, CAC, competitors, traffic, campaign results, inventory) before any model call, scopes the prompt to the metric family asked about, and requires Gemini to return five labelled sections: direct answer, evidence, interpretation, limits, next action. Python validates the shape and replaces Evidence with the computed figures, so an invented number cannot appear as evidence; a reply that breaks the contract is rebuilt from computed text. The Render service is not created yet, so the live page keeps using the client-side engine until it is. All figures from the verified dataset; the Gemini key stays on the server.
 - **Pricing Lab** — no statistically detectable volume lift across discount depths (Kruskal-Wallis H = 4.834, df = 4, p = 0.305); the 20% rung would need +59.24% volume to hold margin flat. Capping discounts at 10% recovers ₹644,518 of margin (2.0%). The page leads with that plain-language verdict, then the KPI cards, a Discount Lab simulator and the full break-even table.
 - **Win-Back Economics** — 441 Medium Risk customers (₹1.30 Cr historical spend); ₹523 **expected net revenue before COGS** per contact at 15% recovery, i.e. ≈₹167 of contribution at the 54.0% gross margin. Revenue break-even churn probability 12.54%; margin-adjusted ≈23.2%.
 
@@ -155,14 +155,14 @@ This README shows sixteen dashboard views in total — the four Power BI pages a
 | Data generation | Python (pandas, numpy) — seeded, reproducible |
 | Analytics pipeline | Python 3.11 (scikit-learn, statsmodels, scipy, matplotlib, seaborn) |
 | Database | PostgreSQL 14+ (schema + 12 SQL scripts in `sql/`); SQLite for the API runtime |
-| API & AI analyst | FastAPI + SQLAlchemy (async) with sqlglot-guarded queries; grounded NL-to-SQL assistant (`app/`, `evals/`) |
+| API & AI analyst | FastAPI + SQLAlchemy (async) with sqlglot-guarded queries; grounded NL-to-SQL assistant (`app/`, `evals/`); Gemini analyst scoped and refused in Python, Render deployment defined in `render.yaml` |
 | Excel reporting | openpyxl-authored workbooks with live formulas — `Ecommerce_BI_Companion.xlsx` + `EcomAnalytics_Business_Reporting.xlsx` (`powerbi/`) |
 | BI modelling | Power BI semantic model via TMDL; DAX measure dictionary + Power Query M transformations (`powerbi/`) |
 | Reporting | Power BI Desktop (PBIR format) |
 | Web dashboard | Chart.js, static HTML on Vercel |
 | Containerization | Docker (`Dockerfile`, `docker-compose.yml`) |
 | Migrations | Alembic (SQLAlchemy) |
-| Testing | pytest (332 tests) + flake8 + NL-to-SQL eval gate |
+| Testing | pytest (383 tests) + flake8 + NL-to-SQL eval gate |
 | CI | GitHub Actions: test suite, and a `sql-parity` job that loads the four CSVs into PostgreSQL 17, runs all 12 SQL scripts with `ON_ERROR_STOP=1`, then diffs 17 aggregates against pandas at 0.01 INR |
 
 ## Skills demonstrated
@@ -179,7 +179,7 @@ Every technology above is applied, not listed — each deliverable exercises it:
 | Excel workbooks | openpyxl automation, live-formula executive models, monthly reconciliation tables |
 | FastAPI + NL-to-SQL | REST API design, SQLAlchemy async, sqlglot injection guarding, LLM grounding with verified fact sheet + refusals |
 | Chart.js dashboard | static-site deployment (Vercel), responsive layout, WCAG-conscious markup |
-| 332 pytest tests | regression discipline — every displayed KPI pinned to the computed layer |
+| 383 pytest tests | regression discipline — every displayed KPI pinned to the computed layer |
 | CI pipeline | GitHub Actions gates: pytest + flake8 + eval accuracy ≥ 0.90 |
 | Docker | containerized app deployment (`Dockerfile`, `docker-compose.yml`) |
 
@@ -196,7 +196,7 @@ Every technology above is applied, not listed — each deliverable exercises it:
 ├── dashboard/             # Chart.js dashboard (source)
 ├── dashboard.html / index.html   # deployed web dashboard copies (kept byte-identical)
 ├── scripts/               # decision_layer, calibration, backtest, challenger, dashboard injection
-├── tests/                 # pytest suite (332 tests)
+├── tests/                 # pytest suite (383 tests)
 ├── reports/               # generated JSON + markdown reports
 ├── docs/                  # screenshots, methodology, model card, data-quality and audit documents
 └── run_pipeline.py        # pipeline entry point
@@ -245,7 +245,7 @@ pip install -r requirements.txt
 ```bash
 python data/raw/generate_data.py   # regenerate synthetic data (byte-identical)
 python run_pipeline.py              # 8-step analytics pipeline
-python -m pytest tests/ -q          # 332 tests
+python -m pytest tests/ -q          # 383 tests
 python evals/run_eval.py --min-accuracy 0.90   # AI eval gate
 ```
 
@@ -266,7 +266,7 @@ Open `powerbi/pbix/EcomAnalytics.pbip` in Power BI Desktop, then click **Refresh
 python -m pytest tests/ -q
 ```
 
-All 332 tests pass, and the same suite runs in CI. It pins KPI values (revenue, COGS, profit, margin, order counts), the discount break-even ladder, the funnel, cohort retention, churn calibration, forecast backtest, the win-back economics, and the dashboard's embedded `DATA` block against the computed layer. Two contracts worth calling out:
+All 383 tests pass, and the same suite runs in CI. It pins KPI values (revenue, COGS, profit, margin, order counts), the discount break-even ladder, the funnel, cohort retention, churn calibration, forecast backtest, the win-back economics, and the dashboard's embedded `DATA` block against the computed layer. Two contracts worth calling out:
 
 - **Dashboard copies stay byte-identical.** `dashboard.html`, `index.html`, `dashboard/dashboard.html` and `dashboard/index.html` are checked by SHA256; the inject script rewrites pricing sections and syncs all four.
 - **Claims are recomputed, not trusted.** The repo's `verify-claims` procedure recomputes every displayed figure from `data/raw/*.csv` and compares against `data/metrics.json`. The latest independent pass is [`docs/AUDIT_2026-11-18.md`](docs/AUDIT_2026-11-18.md) — all headline KPIs match to the cent.
@@ -280,6 +280,8 @@ python -m flake8 python/ run_pipeline.py app/ --max-line-length=120   # CI lint 
 A natural-language-to-SQL assistant (`scripts/nl_to_sql.py`) answers data questions in two modes: a **deterministic grounded path** used by CI (no external LLM key needed) and an optional LLM path that is scored separately. Alongside it, the FastAPI app (`app/`) exposes a query endpoint whose SQL executes behind a sqlglot AST guard — SELECT-only, whitelisted tables, enforced `LIMIT 100` — so mutating or off-scope statements are refused.
 
 Evaluation is independent by design: ground truth is computed with pandas straight from `data/processed/master_orders.csv`, never from the system under test, and refusals are scored on their own — an unanswerable question answered with a number is penalised harder than an admission. Benchmark v1.1 (37 questions): **37/37 = 100.0% execution accuracy, 100% refusal correctness, 0 fabricated numbers** (`mode=fallback`). That figure is scoped to this benchmark, not a general accuracy claim. CI fails below the 0.90 gate. Full report: [`reports/ai_eval_report.md`](reports/ai_eval_report.md).
+
+The dashboard analyst (`/api/v1/ai/ai-analyst`, Render deployment defined in `render.yaml`) is a separate path with the same discipline. Python owns the numbers and two decisions: whether the question is answerable at all, and what shape the answer must take. Questions about net profit, marketing spend, CAC/ROAS, competitors, storefront traffic or conversion, campaign results and inventory are refused with the missing field named, before the model is called — the dataset genuinely holds none of them. Supported questions get only the metric family they touch (revenue, products, customers, operations or forecast) instead of the whole KPI dump. Gemini then has to return five labelled sections - direct answer, evidence, interpretation, limits, next action - and Python rejects the reply if a section is missing, duplicated, out of order or empty, replacing it with an answer assembled from the computed figures. Evidence is always overwritten with the computed block, so the evidence section cannot carry an invented number. `scripts/check_gemini_live.py` exercises the real provider when a key is present and exits cleanly with `SKIP` when it is not. The Render service is defined in `render.yaml` but not created yet; until it exists, the deployed dashboard falls back to the client-side engine.
 
 ## Key business findings
 

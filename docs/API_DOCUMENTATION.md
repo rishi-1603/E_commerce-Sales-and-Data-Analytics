@@ -32,3 +32,36 @@ All endpoints are versioned under `/api/v1`.
 The 100% execution-accuracy figure belongs to the evaluated engine in `scripts/nl_to_sql.py`
 (37/37 on the 37-question benchmark, 100% refusal correctness, 0 fabricated answers). It is not a
 claim about this endpoint, which uses a separate deterministic intent router.
+
+## 4. AI Analyst (`/api/v1/ai/ai-analyst`)
+
+`POST /api/v1/ai/ai-analyst` with `{"question": "..."}` (3–500 characters).
+
+Python owns the numbers and two decisions; Gemini only writes prose.
+
+| Stage | Behaviour |
+|---|---|
+| Scope & refusal | Questions asking for net profit/net income, marketing or ad spend, CAC/ROAS, competitor or market-share data, website traffic/sessions/conversion, campaign results, or inventory movement are refused before any model call. |
+| Calculation | `AnalyticsAIService.perform_full_analysis` computes KPIs from `data/processed/*.csv`. The prompt carries only the blocks the question needs (revenue, products, customers, operations, forecast, or the full overview). |
+| Answer contract | Exactly five labelled sections in order: `Direct answer`, `Evidence`, `Interpretation`, `Limits`, `Next action`. A missing, duplicated, out-of-order or empty section rejects the reply; a short `Limits` body such as `None.` is accepted. `Evidence` is then overwritten with the computed figures, so the model cannot put an invented number there. |
+| Fallback | A rejected reply or provider error is replaced by a deterministic answer built from the same computed figures. `llm_status` says which path ran. |
+
+Response fields: `question`, `analysis`, `gemini_response` (the rendered five sections),
+`answer_sections` (the five parts as an object), `refused`, `scope`, `llm_status`
+(`ok` / `fallback` / `refused`), `generated_at`, `disclaimer`.
+
+Status codes: `200` for an answer or a refusal (a refusal is a valid answer, not an error);
+`503` when `GEMINI_API_KEY` is not configured on the server; `400` for an invalid request;
+`500` for an unexpected failure. The key is read from the server environment and never
+appears in a response.
+
+Tests: `tests/test_ai_analyst_contract.py` (refusal gate, prompt scoping, section
+parsing, fallback, dashboard wiring) and `tests/test_analytics_ai_service.py` (existing
+service and endpoint coverage). `scripts/check_gemini_live.py` exercises the real provider
+when a key is present.
+
+Deployment status: the endpoint, `render.yaml` and the `vercel.json` rewrite are
+committed and tested locally. The Render service has not been created yet, so the
+public host returns 404 and the deployed dashboard falls back to its client-side
+engine. Once the Blueprint is applied and `GEMINI_API_KEY` is set on Render, the
+same route serves live answers with no key in the browser.

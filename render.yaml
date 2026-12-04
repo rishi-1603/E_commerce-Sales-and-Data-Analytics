@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ecomanalytics-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Set in the Render dashboard. Never commit the value.
+      - key: GEMINI_API_KEY
+        sync: false

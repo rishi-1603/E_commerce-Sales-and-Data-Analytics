@@ -58,20 +58,33 @@ dashboard/dashboard.html  (canonical Chart.js source)
 | Why | Window functions, CTEs, `FILTER`, date math — the SQL skills being demonstrated | zero-config: `uvicorn app.main:app` works on a clean checkout |
 | Config | not wired into the Python pipeline | `DATABASE_URL` / `SYNC_DATABASE_URL` in `app/core/config.py` |
 
-The SQL scripts are **not** executed by CI (no PostgreSQL service in the workflow);
-they are verified by review and by the fact that every figure they produce is
-recomputed in Python and pinned by tests. Say "SQL showcase", not "SQL pipeline".
+CI runs the SQL, it does not merely read it. A `postgres:17` service is started,
+the four raw CSVs are loaded in foreign-key order, and every script in `sql/` is
+executed with `ON_ERROR_STOP=1`; `scripts/sql_python_parity.py` then recomputes
+17 figures in pandas and fails the job when a count differs or money drifts past
+0.01 INR. The parity report is engine-specific and regenerated per run, so it is
+printed, not committed.
 
 ## 4. Deployment targets
 
 - **Dashboard:** static HTML/Chart.js on Vercel — https://ecomanalytics-dashboard.vercel.app/
-  (four byte-identical copies in the repo; Vercel serves the root `index.html`).
-- **API:** FastAPI + SQLAlchemy async, SQLite by default, Dockerfile included; not deployed
-  to a public host — run locally with `uvicorn app.main:app --reload`.
+  and https://ecom-zeta-one.vercel.app/ (four byte-identical copies in the repo; Vercel
+  serves the root `index.html`).
+- **API:** FastAPI + SQLAlchemy async; the Render deployment lives in `render.yaml`
+  (health check `/health`, SQLite runtime). The Gemini key is a Render dashboard secret;
+  it is never in the repo and never in the browser. Vercel rewrites `/api/*` to the Render
+  URL, so the dashboard calls a same-origin path; until the Render service exists the
+  rewrite 502s and the dashboard silently uses its offline engine.
+  Locally: `uvicorn app.main:app --reload`.
+- **AI analyst:** request goes to `/api/v1/ai/ai-analyst` → Python refuses absent-field
+  questions, computes the scoped metric family, then Gemini writes five labelled
+  sections; a contract violation or provider error is replaced by a deterministic
+  Python answer. If the API is unreachable the dashboard falls back to its offline engine.
 - **Power BI:** `.pbix` compiled with embedded data (opens without refresh) and `.pbip`
   editable source (needs "Refresh now"). Separate artifact from the web dashboard.
 - **CI:** GitHub Actions (Python 3.11): flake8 → generate → pipeline → calibration/backtest →
-  pricing/win-back/eval/challenger/inject → init DB → pytest (332).
+  pricing/win-back/eval/challenger/inject → init DB → pytest (383) → SQL/Python parity
+  against a live `postgres:17`.
 
 ## 5. Design rules
 

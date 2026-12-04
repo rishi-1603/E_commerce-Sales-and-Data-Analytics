@@ -2206,6 +2206,25 @@ function initAIChat() {
   });
 }
 
+function askAnalystAPI(question) {
+  // Vercel proxies /api/* to the Render service (see vercel.json).
+  // A cold Render instance can take a while, so give up after 20s and let the
+  // caller fall back to the offline engine.
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 20000);
+  return fetch('/api/v1/ai/ai-analyst', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question: question }),
+    signal: controller.signal
+  }).then(function (resp) {
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    return resp.json();
+  }).finally(function () {
+    clearTimeout(timer);
+  });
+}
+
 function sendAIQuestion(presetQuestion) {
   const input = document.getElementById('aiInput');
   const sendBtn = document.getElementById('aiSendBtn');
@@ -2227,18 +2246,25 @@ function sendAIQuestion(presetQuestion) {
   if (suggestions) suggestions.style.display = 'flex';
 
   appendAIMessage('user', question);
-
   const typingId = showAITyping();
 
-  setTimeout(() => {
+  askAnalystAPI(question).then(function (payload) {
+    hideAITyping(typingId);
+    appendAIMessage(
+      'assistant',
+      payload.gemini_response,
+      { source: payload.refused ? 'refused' : 'gemini', generated_at: payload.generated_at },
+      []
+    );
+  }).catch(function () {
     hideAITyping(typingId);
     const answer = generateOfflineAnswer(question);
     appendAIMessage('assistant', answer.text, answer.meta, answer.followUps);
-  }, 300 + Math.random() * 400);
-
-  sendBtn.disabled = !input.value.trim();
-  input.disabled = false;
-  input.focus();
+  }).finally(function () {
+    input.disabled = false;
+    sendBtn.disabled = !input.value.trim();
+    input.focus();
+  });
 }
 
 function generateOfflineAnswer(question) {
@@ -2556,7 +2582,7 @@ function generateOfflineAnswer(question) {
         { label: 'Gross margin', value: K.revenue.margin_pct + '%', comparison: 'value-weighted; unweighted line mean is 53.79%' },
         { label: 'Quality checks', value: '7/7 PASS', comparison: 'nulls, duplicates, key integrity, reconciliation' }
       ],
-      'Definitions live in data/metrics.json and are pinned by the 332-test suite. Population reconciliations (2,000 \u2192 1,991 customers; 12,000 \u2192 9,933 orders) are documented in the README.',
+      'Definitions live in data/metrics.json and are pinned by the 383-test suite. Population reconciliations (2,000 \u2192 1,991 customers; 12,000 \u2192 9,933 orders) are documented in the README.',
       ['The dataset is synthetic and seeded \u2014 definitions and engineering are the substance; the numbers are illustrative.'],
       ['How is gross margin defined?', 'What is the difference between predicted churn and observed inactivity?', 'Give me a complete business overview']);
   }
@@ -2661,6 +2687,9 @@ function generateOfflineAnswer(question) {
 
 function buildAIMeta(data) {
   const parts = [];
+  if (data.source === 'gemini') parts.push('Gemini interpretation · Python-calculated');
+  else if (data.source === 'refused') parts.push('Refused · outside dataset');
+  else if (data.source === 'offline') parts.push('Offline engine · Python-calculated');
   if (data.generated_at) parts.push(`Generated: ${data.generated_at}`);
   if (data.data_period) parts.push(`Data: ${data.data_period.start} to ${data.data_period.end}`);
   if (data.analysis?.kpis?.total_revenue) parts.push(`Revenue: ₹${(data.analysis.kpis.total_revenue/1e7).toFixed(2)} Cr`);

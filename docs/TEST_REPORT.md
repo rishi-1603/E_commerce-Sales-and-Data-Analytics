@@ -1,11 +1,11 @@
 # TEST REPORT — E-Commerce
-### Latest run: 2026-12-03 — 332/332 passed (103.69s, `pytest tests/ -q`, 57 warnings, 56 of them statsmodels ConvergenceWarnings)
-### Previous full local run: 2026-11-20 — 273/273 passed (131.71s, Python 3.12 venv, `pytest tests/ -q`)
+### Latest run: 2026-12-04 — 383/383 passed (213.00s, `pytest tests/ -q`, 57 warnings, 56 of them statsmodels ConvergenceWarnings)
+### Previous full local run: 2026-12-03 — 332/332 passed (103.69s, after the Day 4 SQL/Python parity changes)
 
 The latest run was executed in the project venv (Windows, Python 3.14) against the
-working tree after the Day 4 SQL/Python parity changes, using the same
+working tree after the Day 5 analyst contract changes, using the same
 `pytest tests/ -q` invocation CI uses. Collection independently re-confirmed:
-`332 tests collected`.
+`383 tests collected`.
 
 ## Suites
 
@@ -30,16 +30,17 @@ working tree after the Day 4 SQL/Python parity changes, using the same
 | NL-to-SQL | test_nl_to_sql.py | eval harness invariants |
 | AI eval | test_ai_eval.py | benchmark results (100%, 0 fabricated) |
 | AI service + API | test_analytics_ai_service.py | analyst endpoint, honest no-key fallback, CORS regression (unlisted origin gets no `Access-Control-Allow-Origin`) |
+| Analyst contract | test_ai_analyst_contract.py | absent-field refusals before any model call, prompt scoping by metric family, five-section parse/reject cases, deterministic fallback, dashboard wired API-first |
 | API NL accuracy | tests/api/test_nl_query_accuracy.py | aggregate definitions, refusal of off-scope questions |
 | API SQL guard | tests/api/test_security_nl_query.py | AST whitelist, read-only, LIMIT cap |
 | API surface | tests/api/test_health.py, test_analytics.py, test_orders.py, test_idempotency.py | health, analytics responses, order pagination/validation, create-order idempotency |
 | Reporting artifacts | test_business_reporting_workbook.py, test_excel_companion.py, test_business_value_engine.py | workbook/Excel outputs, business-value decision record |
 
-## Live browser suite (separate from the 332)
+## Live browser suite (separate from the 383)
 
 `tests/test_live_vercel.py` is a **standalone script** (`python tests/test_live_vercel.py`,
 optionally `VERCEL_URL=...`). It contains no `test_*` functions, so pytest collects 0 tests
-from it by design; it is not part of the 332 and must not be counted as such.
+from it by design; it is not part of the 383 and must not be counted as such.
 
 Latest result against production (2026-11-19): **96 passed / 0 failed** across
 Chromium, Firefox and WebKit — 12 nav pages, 0 console errors, no horizontal overflow at
