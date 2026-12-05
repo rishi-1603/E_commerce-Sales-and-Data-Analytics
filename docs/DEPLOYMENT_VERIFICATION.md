@@ -1,6 +1,9 @@
 # DEPLOYMENT VERIFICATION — E-Commerce
 ### Verified 2026-10-18
 
+> **Dated verification log.** Test counts below are the counts at each check date.
+> Current suite: **383 tests** (`docs/TEST_REPORT.md`).
+
 ## Targets
 | Component | Where | URL |
 |---|---|---|

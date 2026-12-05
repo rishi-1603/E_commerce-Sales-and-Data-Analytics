@@ -78,9 +78,10 @@ recovery rate) moves the Bayes threshold between 0.09 and 0.23 — recovery rate
 assumption that matters most. No campaign has been run; these are expected values.
 
 **Revenue, not profit.** The value proxy is 180-day *spend*, so the column above is net
-revenue after contact cost but **before cost of goods**. At the 54.0% gross margin,
-₹523 per contact is roughly ₹167 of contribution and the break-even churn probability
-rises from 12.54% to about 23.2% — still below the Medium Risk band mean of 38.75%.
+revenue after contact cost but **before cost of goods**. The ₹772.55 of expected recovered
+revenue per contact is about ₹167 of contribution once the ₹250 contact cost and the
+54.0% gross margin are applied, and the break-even churn probability rises from 12.54%
+to about 23.2% — still below the Medium Risk band mean of 38.75%.
 
 ## 5. Limitations
 

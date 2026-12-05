@@ -3,7 +3,7 @@
 **Goal:** turn the existing E-Commerce Sales & Customer Analytics project into a polished,
 AI-assisted business intelligence portfolio piece — without rebuilding the dataset or the dashboard.
 
-Status: **planned** (current project is complete at 222/222 tests; this roadmap describes the next phase).
+Status: **historical plan** — the four upgrades below were built; see the README for what exists today. Current suite: **383 tests**.
 
 ---
 

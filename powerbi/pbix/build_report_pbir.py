@@ -1,4 +1,4 @@
-﻿"""Author a 4-page Power BI report into the PBIP (PBIR format).
+"""Author a 4-page Power BI report into the PBIP (PBIR format).
 
 Fixes over the first attempt:
   * page folder name == page.json "name" == pages.json pageOrder entry
@@ -109,7 +109,7 @@ def card(name, x, y, w, h, measure, title, with_title=False):
                   x, y, w, h, title, with_title=with_title)
 
 
-# â”€â”€ reset â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# --- reset ----------------------------------------------------------
 if os.path.isdir(os.path.join(DEF, "pages")):
     shutil.rmtree(os.path.join(DEF, "pages"))
 for stale in [os.path.join(DEF, "definition.pbir")]:
@@ -123,7 +123,7 @@ save(os.path.join(REPORT, "definition.pbir"),
 
 pages = []
 
-# â•â• Page 1 â€” Executive Overview â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# --- Page 1: Executive Overview --------------------------------------
 p1 = page("Executive Overview")
 pages.append(p1)
 kpis = [("Total Revenue", "Total revenue"), ("Gross Profit", "Gross profit"),
@@ -154,7 +154,7 @@ add(p1, visual("RegionOrders", "clusteredColumnChart",
                 "Y": {"projections": [m("Fact_Orders", "Delivered Orders")]}},
                840, 406, 424, 298, "Delivered orders by region", with_title=True))
 
-# â•â• Page 2 â€” Sales Performance â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# --- Page 2: Sales Performance ---------------------------------------
 p2 = page("Sales Performance")
 pages.append(p2)
 kpis2 = [("Total Revenue", "Total revenue"), ("Total COGS", "Cost of goods sold"),
@@ -181,7 +181,7 @@ add(p2, visual("GrossProfitByCategory", "clusteredColumnChart",
                 "Y": {"projections": [m("Fact_Orders", "Gross Profit")]}},
                648, 426, 616, 278, "Gross profit by category", with_title=True))
 
-# â•â• Page 3 â€” Customer Insights â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# --- Page 3: Customer Insights ---------------------------------------
 p3 = page("Customer Insights")
 pages.append(p3)
 kpis3 = [("Active Customers", "Active customers"), ("Average Order Value", "Average order value"),
@@ -212,7 +212,7 @@ add(p3, visual("SegmentEconomics", "tableEx",
                                            m("Fact_Orders", "Gross Margin %")]}},
                648, 426, 616, 278, "Segment economics", with_title=True))
 
-# â•â• Page 4 â€” Order Operations â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# --- Page 4: Order Operations ----------------------------------------
 p4 = page("Order Operations")
 pages.append(p4)
 kpis4 = [("Placed Orders", "Orders placed"), ("Delivered Orders", "Delivered"),
@@ -237,7 +237,7 @@ add(p4, visual("ReturnRateTrend", "areaChart",
                 "Y": {"projections": [m("Fact_Orders", "Return Rate %")]}},
                648, 426, 616, 278, "Return rate by month", with_title=True))
 
-# â”€â”€ pages.json â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# --- pages.json ------------------------------------------------------
 save(os.path.join(DEF, "pages", "pages.json"),
      {"$schema": PAGES_SCHEMA, "pageOrder": pages, "activePageName": pages[0]})  # noqa: E501
 
@@ -246,4 +246,4 @@ print(f"wrote {len(pages)} pages, {n} files under definition/")
 for pid in pages:
     pj = os.path.join(DEF, "pages", pid, "page.json")
     assert os.path.exists(pj), pid
-print("page folders match pages.json âœ“")
+print("page folders match pages.json - OK")

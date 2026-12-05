@@ -1,5 +1,8 @@
 # Publication verification — E-Commerce Sales & Customer Analytics
 
+> **Dated snapshot (2026-10-30).** Test counts below describe that release.
+> Current suite: **383 tests** (`docs/TEST_REPORT.md`).
+
 Audit date: 2026-10-30. This follow-up supersedes the earlier snapshot that treated PostgreSQL, fresh screenshots and accessibility tooling as wholly unperformed.
 
 ## What was executed

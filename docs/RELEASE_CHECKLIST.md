@@ -1,5 +1,8 @@
 # Release checklist
 
+> **Dated snapshot (2026-10-30).** The test count below describes that release.
+> Current suite: **383 tests** (`docs/TEST_REPORT.md`).
+
 Audit date: 2026-10-30. See the external delivery report for final commit IDs and exact-commit CI results.
 
 - [x] Existing work preserved on recoverable branches.
