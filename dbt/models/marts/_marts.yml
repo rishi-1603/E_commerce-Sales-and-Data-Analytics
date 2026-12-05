@@ -1,0 +1,101 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer, with acquisition attributes and cohort month.
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: cohort_month
+        tests:
+          - not_null
+      - name: segment
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['B2B', 'B2C', 'Enterprise']
+
+  - name: dim_products
+    description: Product catalogue with unit margin and margin percent.
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+      - name: unit_margin
+        tests:
+          - not_null
+
+  - name: dim_calendar
+    description: Daily calendar spanning the first to last order date.
+    columns:
+      - name: date_day
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_orders
+    description: >
+      One row per order with line roll-ups. order_revenue is the sum of line
+      totals; the order-level discount is already reflected in each line, so it
+      is not subtracted again.
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_date
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_calendar')
+                field: date_day
+      - name: order_revenue
+        tests:
+          - not_null
+
+  - name: fct_order_items
+    description: Order lines enriched with customer, date and recognition status.
+    columns:
+      - name: item_id
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: gross_margin
+        tests:
+          - not_null
+
+  - name: mart_monthly_revenue
+    description: Monthly revenue, cost, margin and AOV for recognised orders.
+    columns:
+      - name: month_start
+        tests:
+          - unique
+          - not_null
+      - name: revenue
+        tests:
+          - not_null

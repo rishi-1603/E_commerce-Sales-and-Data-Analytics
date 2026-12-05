@@ -155,7 +155,7 @@ This README shows sixteen dashboard views in total — the four Power BI pages a
 | Data generation | Python (pandas, numpy) — seeded, reproducible |
 | Analytics pipeline | Python 3.11 (scikit-learn, statsmodels, scipy, matplotlib, seaborn) |
 | Database | PostgreSQL 14+ (schema + 12 SQL scripts in `sql/`); SQLite for the API runtime |
-| Transformation | dbt 1.12 staging models + 40 schema tests on PostgreSQL 17 (`dbt/`) |
+| Transformation | dbt 1.12 on PostgreSQL 17 (`dbt/`): 4 staging views, 6 marts, 78 tests, revenue reconciled to the paisa |
 | API & AI analyst | FastAPI + SQLAlchemy (async) with sqlglot-guarded queries; grounded NL-to-SQL assistant (`app/`, `evals/`); Gemini analyst scoped and refused in Python, Render deployment defined in `render.yaml` |
 | Excel reporting | openpyxl-authored workbooks with live formulas — `Ecommerce_BI_Companion.xlsx` + `EcomAnalytics_Business_Reporting.xlsx` (`powerbi/`) |
 | BI modelling | Power BI semantic model via TMDL; DAX measure dictionary + Power Query M transformations (`powerbi/`) |
@@ -164,7 +164,7 @@ This README shows sixteen dashboard views in total — the four Power BI pages a
 | Containerization | Docker (`Dockerfile`, `docker-compose.yml`) |
 | Migrations | Alembic (SQLAlchemy) |
 | Testing | pytest (383 tests) + flake8 + NL-to-SQL eval gate |
-| CI | GitHub Actions: test suite; a `sql-parity` job that loads the four CSVs into PostgreSQL 17, runs all 12 SQL scripts with `ON_ERROR_STOP=1`, then diffs 17 aggregates against pandas at 0.01 INR; and a `dbt` job that builds the staging models and runs their tests |
+| CI | GitHub Actions: test suite; a `sql-parity` job that loads the four CSVs into PostgreSQL 17, runs all 12 SQL scripts with `ON_ERROR_STOP=1`, then diffs 17 aggregates against pandas at 0.01 INR; and a `dbt` job that loads the CSVs, builds staging + marts and runs all 78 tests |
 
 ## Skills demonstrated
 
@@ -191,7 +191,7 @@ Every technology above is applied, not listed — each deliverable exercises it:
 ├── data/                  # raw + processed CSVs, metrics.json (semantic layer), data dictionary
 ├── python/                # analytics pipeline (eda, segmentation, churn, forecast, pricing, clv, experiments)
 ├── sql/                   # database schema, cleaning + 10 analysis scripts
-├── dbt/                   # dbt staging models, 40 tests, CSV loader
+├── dbt/                   # dbt project: staging + marts, 78 tests, CSV loader
 ├── app/                   # FastAPI service — REST endpoints + grounded NL-to-SQL query API
 ├── evals/                 # NL-to-SQL benchmark + eval runner (CI accuracy gate)
 ├── powerbi/pbix/          # PBIP project (semantic model + report) and compiled .pbix
