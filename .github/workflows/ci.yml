@@ -126,3 +126,41 @@ jobs:
           done
       - name: Compare SQL and pandas at 0.01 INR
         run: python scripts/sql_python_parity.py
+
+  # The dbt staging layer runs on the same four CSVs, with schema tests that
+  # must pass before the models are trusted.
+  dbt:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DBT_PGHOST: localhost
+      DBT_PGPORT: "5432"
+      DBT_PGUSER: postgres
+      DBT_PGPASSWORD: postgres
+      DBT_PGDATABASE: ecom
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dbt
+        run: pip install dbt-core==1.12.8 dbt-postgres==1.11.0
+      - name: Load raw CSVs into PostgreSQL
+        run: python dbt/scripts/load_raw.py
+      - name: Build and test dbt models
+        working-directory: dbt
+        run: dbt build --profiles-dir .

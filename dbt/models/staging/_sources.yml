@@ -1,0 +1,37 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      CSV files committed under data/raw, loaded by dbt/scripts/load_raw.py.
+      These are the same files the Python pipeline reads.
+    schema: raw
+    tables:
+      - name: orders
+        description: One row per order. Status drives revenue recognition.
+        columns:
+          - name: order_id
+            tests:
+              - unique
+              - not_null
+      - name: order_items
+        description: One row per order line, with price, cost and line totals.
+        columns:
+          - name: item_id
+            tests:
+              - unique
+              - not_null
+      - name: customers
+        description: One row per customer account.
+        columns:
+          - name: customer_id
+            tests:
+              - unique
+              - not_null
+      - name: products
+        description: One row per product in the catalogue.
+        columns:
+          - name: product_id
+            tests:
+              - unique
+              - not_null
