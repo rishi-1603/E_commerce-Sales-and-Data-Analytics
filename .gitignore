@@ -61,3 +61,5 @@ AGENTS.md
 .pbi/
 .vercel
 .env*
+
+dbt/.user.yml
