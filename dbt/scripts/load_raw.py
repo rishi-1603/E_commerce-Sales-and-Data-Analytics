@@ -91,7 +91,8 @@ TABLES = {
 
 
 def env(name: str, fallback: str) -> str:
-    return os.getenv(f"DBT_{name}", os.getenv(f"PG{name}", fallback))
+    # DBT_PG* matches profiles.yml; PG* keeps the script usable with libpq vars.
+    return os.getenv(f"DBT_PG{name}", os.getenv(f"PG{name}", fallback))
 
 
 def connect(dbname: str):
@@ -123,7 +124,7 @@ def load(target: str) -> dict:
     with connect(target) as conn, conn.cursor() as cur:
         cur.execute("create schema if not exists raw")
         for table, (filename, ddl) in TABLES.items():
-            cur.execute(f"drop table if exists raw.{table}")
+            cur.execute(f"drop table if exists raw.{table} cascade")
             cur.execute(ddl)
             with open(RAW_DIR / filename, newline="", encoding="utf-8") as handle:
                 cur.copy_expert(
