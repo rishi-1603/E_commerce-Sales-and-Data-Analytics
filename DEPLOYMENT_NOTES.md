@@ -1,6 +1,6 @@
 # Deployment Notes — E-Commerce Sales & Data Analytics
 
-> **Status**: Core CI ✅ green • Dashboard **LIVE** • API Render service **pending**
+> **Status**: Core CI ✅ green • Dashboard **LIVE** • API **LIVE** at `https://ecomanalytics-api.onrender.com`
 
 ---
 
@@ -22,7 +22,7 @@
 
 | Service | Config Present? | What Owner Must Do | Blocked? |
 |---------|-----------------|-------------------|----------|
-| **Render (API)** | `render.yaml` ✅ | Create `ecomanalytics-api` web service in Render dashboard; add `GEMINI_API_KEY` as secret | **PENDING** — service not created; `https://ecomanalytics-api.onrender.com/health` returns 404 |
+| **Render (API)** | `render.yaml` ✅ | **LIVE** at `https://ecomanalytics-api.onrender.com` — `GEMINI_API_KEY` added as secret | ✅ Verified 200 OK `/health` |
 | **Vercel (Dashboard)** | `vercel.json` ✅ | **LIVE** at `https://ecomanalytics-dashboard.vercel.app/` | ✅ Verified 200 OK |
 | **Power BI Service** | `.pbir` builds ✅ | Open `powerbi/pbix/EcomAnalytics.Report/definition.pbir` in Power BI Desktop → Publish to workspace | Cloud publish & scheduled refresh unverified |
 | **CodeRabbit Reviews** | Config exists | Run `coderabbit auth login` once (CLI currently signed out) | PR reviews unavailable until auth |
@@ -89,7 +89,7 @@ test (ubuntu-latest, Python 3.11)
 
 ## Known Limitations (Honest Disclosure)
 
-1. **No live Render service** — CI validates the app starts; the public URL is a config placeholder.
+1. ~~No live Render service~~ — **LIVE** at `https://ecomanalytics-api.onrender.com` (verified `/health` 200 OK)
 2. **Power BI Service publish untested** — `.pbir` builds and passes schema checks; publishing requires Power BI Desktop + Pro license.
 3. **dbt environment removed** — The 7-day upgrade plan was reverted; local dbt rerun needs rebuild.
 4. **CodeRabbit unsigned** — Owner must run interactive login.
@@ -99,15 +99,13 @@ test (ubuntu-latest, Python 3.11)
 
 ## Verification Checklist for Owner
 
-- [ ] Rotate GitHub PATs (Settings → Developer settings → Personal access tokens)
-- [ ] `coderabbit auth login` (interactive)
-- [ ] Create Render web service `ecomanalytics-api` from `render.yaml`
-- [ ] Add `GEMINI_API_KEY` to Render service environment
+- [ ] **Rotate GitHub PATs** (Settings → Developer settings → Personal access tokens) — **LAST REMAINING SECURITY ACTION**
+- [x] **DONE** — `coderabbit auth login` (interactive) → authenticated as `rishi-1603` on Free plan
+- [x] **DONE** — Create Render web service `ecomanalytics-api` from `render.yaml`
+- [x] **DONE** — Add `GEMINI_API_KEY` to Render service environment
 - [x] **DONE** — Connect repo to Vercel → `https://ecomanalytics-dashboard.vercel.app/` (verified 200)
+- [x] **DONE** — Verify `https://ecomanalytics-api.onrender.com/health` returns `{"status":"ok","database":"connected"}`
 - [ ] Open `powerbi/pbix/EcomAnalytics.Report/definition.pbir` in Power BI Desktop → Publish
-- [ ] Create Render web service `ecomanalytics-api` from `render.yaml`
-- [ ] Add `GEMINI_API_KEY` to Render service environment
-- [ ] Verify `https://ecomanalytics-api.onrender.com/health` returns `{"status":"ok","database":"connected"}`
 
 ---
 
