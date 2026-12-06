@@ -61,6 +61,28 @@ jobs:
           echo "All dashboard JavaScript syntax valid"
       - name: Initialize Backend Database Schema
         run: python -c "from app.db.session import init_db; init_db()"
+      - name: API smoke test (import + health endpoint with SQLite)
+        run: |
+          python - <<'PY'
+          import os
+          os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./data/ecommerce.db")
+          os.environ.setdefault("SYNC_DATABASE_URL", "sqlite:///./data/ecommerce.db")
+          os.environ.setdefault("SECRET_KEY", "test-secret-key-for-ci")
+          from app.main import app
+          from httpx import ASGITransport, AsyncClient
+          import asyncio
+          async def test_health():
+              transport = ASGITransport(app=app)
+              async with AsyncClient(transport=transport, base_url="http://test") as ac:
+                  resp = await ac.get("/health")
+                  assert resp.status_code == 200, f"health failed: {resp.text}"
+                  data = resp.json()
+                  assert data["status"] == "ok"
+                  assert data["service"] == "Commerce Intelligence API"
+                  assert data["database"] == "connected"
+                  print(f"API health OK: {data}")
+          asyncio.run(test_health())
+          PY
       - name: Run test suite (Data Quality, Econometrics, and API Integration)
         run: |
           set +e
