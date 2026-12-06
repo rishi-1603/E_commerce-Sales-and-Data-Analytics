@@ -1,6 +1,6 @@
 # Deployment Notes — E-Commerce Sales & Data Analytics
 
-> **Status**: Core CI ✅ green • Deployable artifacts verified • External services need owner setup
+> **Status**: Core CI ✅ green • Dashboard **LIVE** • API Render service **pending**
 
 ---
 
@@ -22,8 +22,8 @@
 
 | Service | Config Present? | What Owner Must Do | Blocked? |
 |---------|-----------------|-------------------|----------|
-| **Render (API)** | `render.yaml` ✅ | Create `ecomanalytics-api` web service in Render dashboard; add `GEMINI_API_KEY` as secret | Live endpoint `https://ecomanalytics-api.onrender.com/health` unverified |
-| **Vercel (Dashboard)** | `vercel.json` ✅ | Connect repo to Vercel; `outputDirectory: dashboard` serves `dashboard.html` | Dashboard preview unverified |
+| **Render (API)** | `render.yaml` ✅ | Create `ecomanalytics-api` web service in Render dashboard; add `GEMINI_API_KEY` as secret | **PENDING** — service not created; `https://ecomanalytics-api.onrender.com/health` returns 404 |
+| **Vercel (Dashboard)** | `vercel.json` ✅ | **LIVE** at `https://ecomanalytics-dashboard.vercel.app/` | ✅ Verified 200 OK |
 | **Power BI Service** | `.pbir` builds ✅ | Open `powerbi/pbix/EcomAnalytics.Report/definition.pbir` in Power BI Desktop → Publish to workspace | Cloud publish & scheduled refresh unverified |
 | **CodeRabbit Reviews** | Config exists | Run `coderabbit auth login` once (CLI currently signed out) | PR reviews unavailable until auth |
 | **GitHub PATs** | — | Two PATs pasted in chat history — **rotate immediately** | Security risk |
@@ -103,10 +103,11 @@ test (ubuntu-latest, Python 3.11)
 - [ ] `coderabbit auth login` (interactive)
 - [ ] Create Render web service `ecomanalytics-api` from `render.yaml`
 - [ ] Add `GEMINI_API_KEY` to Render service environment
-- [ ] Connect repo to Vercel (auto-detects `vercel.json`)
+- [x] **DONE** — Connect repo to Vercel → `https://ecomanalytics-dashboard.vercel.app/` (verified 200)
 - [ ] Open `powerbi/pbix/EcomAnalytics.Report/definition.pbir` in Power BI Desktop → Publish
+- [ ] Create Render web service `ecomanalytics-api` from `render.yaml`
+- [ ] Add `GEMINI_API_KEY` to Render service environment
 - [ ] Verify `https://ecomanalytics-api.onrender.com/health` returns `{"status":"ok","database":"connected"}`
-- [ ] Verify Vercel dashboard loads at assigned domain
 
 ---
 
